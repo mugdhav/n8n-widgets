@@ -1,16 +1,14 @@
 // Author: Mugdha Vairagade
-// Options page placeholder. The floor/price table editor (search, source badges,
-// reset to default, JSON import/export) lands in W3-D.
+// Options page entry: floor and price table editor per n8n workspace.
 import { render } from "preact";
+import { z } from "zod";
+import { createOverrideStore } from "../../storage";
+import { chromeBackend } from "../../storage/chrome";
+import { Options } from "./Options";
+import "./options.css";
 
-function Options() {
-  return (
-    <main>
-      <h1>n8n Run Estimator</h1>
-      <p>Settings for the floor and price tables will appear here. Nothing leaves your browser.</p>
-    </main>
-  );
-}
+// MV3 pages forbid eval: keep zod from probing `new Function` (and logging CSP errors).
+z.config({ jitless: true });
 
-const root = document.getElementById("app");
-if (root) render(<Options />, root);
+const root =document.getElementById("app");
+if (root) render(<Options store={createOverrideStore(chromeBackend())} />, root);
