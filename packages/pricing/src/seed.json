@@ -1000,5 +1000,12 @@
       "sourceUrl": "https://n8n.io/pricing",
       "notes": "Monthly-billing price and USD price not shown on the page. Overage charges may apply. Self-hosted only; n8n Cloud hosting is waitlisted."
     }
+  },
+  "fxRates": {
+    "EUR/USD": {
+      "rate": 1.0975,
+      "asOf": "2026-11-26",
+      "sourceUrl": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"
+    }
   }
 }

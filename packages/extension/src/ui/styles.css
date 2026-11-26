@@ -238,6 +238,22 @@ button {
   margin-left: auto;
   flex: none;
 }
+.row.static,
+.row.static:hover {
+  background: transparent;
+  cursor: default;
+}
+
+/* A money value converted from another currency: asterisk (in the text), amber, tooltip. */
+.converted {
+  color: #b45309;
+  cursor: help;
+}
+.pill .converted {
+  /* Same amber hue on the dark pill; keep the design colour, add an underline cue. */
+  color: #b45309;
+  text-decoration: underline dotted rgb(255 255 255 / 0.5);
+}
 
 /* ---------- Edit box ---------- */
 .edit-box {

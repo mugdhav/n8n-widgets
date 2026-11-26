@@ -1,7 +1,9 @@
 // Author: Mugdha Vairagade
 import { useState } from "preact/hooks";
 import type { EstimateResult, Flag, MetricResult, NodeResult } from "@n8n-est/core";
+import { convertedMarker, nodeMarker } from "../lib/converted";
 import { formatMs, formatUsd } from "../lib/format";
+import { Money } from "./Pill";
 
 export type TabId = "time" | "cost";
 export type EditScope = "node" | "workflow" | "type";
@@ -66,7 +68,9 @@ export function Panel({ estimate, rowOrder, onClose }: PanelProps) {
   const names = m ? (rowOrder ?? Object.keys(m.perNode)).filter((n) => m.perNode[n]) : [];
   const onMinPath = new Set(m?.minPath ?? []);
   const editNode = editing && m ? m.perNode[editing] : undefined;
-  const seedOnly = m ? Object.values(m.perNode).some((n) => (n.source ?? "default") === "default") : false;
+  const totalMarker = tab === "cost" ? convertedMarker(m, "total") : undefined;
+  const perRunMarker = tab === "cost" ? convertedMarker(m, "perRun") : undefined;
+  const seedOnly =m ? Object.values(m.perNode).some((n) => (n.source ?? "default") === "default") : false;
 
   function openEditor(name: string) {
     const n = m?.perNode[name];
@@ -111,11 +115,15 @@ export function Panel({ estimate, rowOrder, onClose }: PanelProps) {
             <div class="tiles">
               <div class="tile">
                 <div class="tile-label">Minimum</div>
-                <div class="tile-value num">{fmt(tab, m.min, true)}</div>
+                <div class="tile-value num">
+                  <Money text={fmt(tab, m.min, true)} marker={totalMarker} />
+                </div>
               </div>
               <div class="tile">
                 <div class="tile-label">Maximum</div>
-                <div class="tile-value num">{fmt(tab, m.max, true)}</div>
+                <div class="tile-value num">
+                  <Money text={fmt(tab, m.max, true)} marker={totalMarker} />
+                </div>
               </div>
               <div class="tile">
                 <div class="tile-label">Loops</div>
@@ -148,13 +156,28 @@ export function Panel({ estimate, rowOrder, onClose }: PanelProps) {
                         </span>
                       )}
                       {needsValue && <span class="set-value">set a value</span>}
-                      <span class="row-value num">
-                        {n.excluded ? "–" : fmt(tab, n.total.min)}
-                      </span>
+                      {n.excluded ? (
+                        <span class="row-value num">–</span>
+                      ) : (
+                        <Money
+                          class="row-value"
+                          text={fmt(tab, n.total.min)}
+                          marker={tab === "cost" ? nodeMarker(n) : undefined}
+                        />
+                      )}
                     </button>
                   </li>
                 );
               })}
+              {tab === "cost" && m.perRun && (
+                <li key="__perRun">
+                  <div class="row static" title={m.perRun.note}>
+                    <span class="dot on-path" aria-hidden="true" />
+                    <span class="row-name">Per run (n8n Cloud)</span>
+                    <Money class="row-value" text={formatUsd(m.perRun.min)} marker={perRunMarker} />
+                  </div>
+                </li>
+              )}
             </ul>
 
             {editNode && (

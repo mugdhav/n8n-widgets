@@ -30,7 +30,7 @@ Exports:
 - `cloudFloorFromPlan(plan: CloudPlan): CloudFloor`: plan price per month ÷ included executions, in the plan's own currency.
 - `cloudFloorForPlan(planId, table?)`: the same for a plan id in a pricing table (default: bundled). Returns `undefined` for an unknown plan.
 - `promptText`, `staticPart`, `tokensFor`: the static-text and token heuristic.
-- Types: `DetectProvider`, `DetectResult`, `DetectOptions`, `ProviderKind`, `CloudFloor`, `CostMetricOptions`.
+- Types: `DetectProvider`, `DetectResult`, `DetectOptions`, `ProviderKind`, `CloudFloor`, `CostMetricOptions` (with optional `fxRates`).
 
 ### Provider detection is injected
 
@@ -88,7 +88,7 @@ For `image`, the unit count comes from a static `n` or `numberOfImages` paramete
 
 ### Tools on an AI Agent
 
-Tool sub-nodes of kind `http`, `mcp` or `email` are priced as part of the parent. A tool may not be called, so it adds nothing to the min. It adds at most one call per item to the max. A plan-based tool adds `plan-based` to the parent. A tool with no price adds `unknown-price` (and `unknown-host` for HTTP) to the parent, so the parent is listed in `unknownNodes`. The parent's own cost is still counted.
+Tool sub-nodes of kind `http`, `mcp` or `email` are priced as part of the parent. A tool may not be called, so it adds nothing to the min. It adds at most one call per item to the max. A plan-based tool adds `plan-based` to the parent. A tool with no price adds `unknown-price` (and `unknown-host` for HTTP) to the parent and sets `incomplete: true` on it, so the parent is listed in `unknownNodes` and the result is incomplete. The parent's own cost is still counted (it is not excluded).
 
 ### Missing prices
 
@@ -105,9 +105,15 @@ MCP tools are priced only from a user-set `mcp:<host>` entry.
 
 ## n8n Cloud floor (`perRun`)
 
-When `cloudFloor` is set, `perRun` returns `{ min: amount, max: amount, note }` and the engine adds it once per run. `amount` is already plan price ÷ included executions.
+When `cloudFloor` is set, `perRun` returns `{ min, max, note, converted?, flags? }` and the engine adds it once per run. `amount` is already plan price ÷ included executions.
 
-The n8n pricing page lists plans in EUR, billed annually, and `cloudFloorFromPlan` keeps that currency. When the currency is not USD, the amount is still returned unchanged, and the note says `in EUR, not converted to USD`. The UI must label it. Without `cloudFloor` there is no per-run cost.
+The n8n pricing page lists plans in EUR, billed annually, and `cloudFloorFromPlan` keeps that currency. The metric converts a non-USD floor to USD with `convertToUsd` from `@n8n-est/pricing`, using the `fxRates` table (`<FROM>/USD`, e.g. the ECB euro reference rate):
+
+- rates come from `opts.fxRates`, else `prices.fxRates` when `prices` is a pricing table, else the bundled table;
+- a converted `perRun` carries `converted: { from, amount, rate, asOf, sourceUrl }` (core `CurrencyConversion`) and `flags: ["converted-currency"]`; the UI shows it with an asterisk, amber colour and a tooltip;
+- with no rate for the currency, the amount is kept unconverted, without `converted`, and the note says `not converted to USD`.
+
+A future node price in another currency follows the same path. Without `cloudFloor` there is no per-run cost.
 
 ## Flags
 
@@ -119,6 +125,7 @@ The n8n pricing page lists plans in EUR, billed annually, and `cloudFloorFromPla
 | `unknown-price` | No price entry; the node is excluded and the result is incomplete |
 | `unknown-host` | HTTP host not in the pricing table, or not static |
 | `disabled` | Node disabled: 0 |
+| `converted-currency` | Converted to USD from another currency (on `perRun.flags`; see `converted`) |
 
 ## Credentials
 

@@ -28,10 +28,7 @@ const metric = createCostMetric({
  * Fixtures whose expected cost cannot be met by the cost metric alone. Each needs a change
  * outside packages/cost (see the reason). Their numeric totals are still checked below.
  */
-const KNOWN_GAPS: Record<string, string> = {
-  "synthetic/16-mcp-tool.json":
-    "pending W2-G: the cost metric must return incomplete: true (core NodeEvaluation.incomplete) on an agent with an unpriced tool sub-node",
-};
+const KNOWN_GAPS: Record<string, string> = {};
 
 function checkCase(id: string, file: string, exp: ExpectedCost, o: ExpectedOptions | undefined): void {
   const gap = KNOWN_GAPS[id];

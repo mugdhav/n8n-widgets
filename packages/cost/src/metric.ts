@@ -8,9 +8,19 @@ import {
   type Metric,
   type N8nNode,
   type NodeEvaluation,
+  type PerRunValue,
   type Resolved,
 } from "@n8n-est/core";
-import { cloudPlans, loadBundled, type CloudPlan, type PriceEntry, type PricingTable } from "@n8n-est/pricing";
+import {
+  cloudPlans,
+  convertToUsd,
+  loadBundled,
+  type CloudPlan,
+  type FxRates,
+  type PriceEntry,
+  type PricingTable,
+  type UsdAmount,
+} from "@n8n-est/pricing";
 import { promptText, tokensFor } from "./text.js";
 import type { CloudFloor, CostMetricOptions, DetectResult, ProviderKind } from "./types.js";
 
@@ -105,9 +115,18 @@ export function createCostMetric(opts: CostMetricOptions): Metric {
     return { det };
   };
 
-  /** Extra max (and flags) from priced tool sub-nodes of an AI Agent. Tools may not be called: min 0. */
-  const toolCost = (attachments: N8nNode[], ctx: EvalContext, flags: Flag[], notes: string[]): number => {
+  /**
+   * Extra max (and flags) from priced tool sub-nodes of an AI Agent. Tools may not be called: min 0.
+   * `missing` is true when a tool has no price: the parent's value still counts but is incomplete.
+   */
+  const toolCost = (
+    attachments: N8nNode[],
+    ctx: EvalContext,
+    flags: Flag[],
+    notes: string[],
+  ): { extra: number; missing: boolean } => {
     let extra = 0;
+    let missing = false;
     for (const sub of attachments) {
       if (sub.type.startsWith(LM_PREFIX) || sub.disabled) continue;
       const { resolved, det } = lookup(sub, []);
@@ -117,6 +136,7 @@ export function createCostMetric(opts: CostMetricOptions): Metric {
         if (det.kind === "http") addFlag(flags, "unknown-host");
         addFlag(flags, "unknown-price");
         notes.push(`${sub.name}: no price`);
+        missing = true;
         continue;
       }
       const e = resolved.value;
@@ -127,7 +147,7 @@ export function createCostMetric(opts: CostMetricOptions): Metric {
       else if (e.rule === "perUnit") extra += e.pricePerUnit * ctx.items.max * t;
     }
     if (extra > 0) notes.push("tool calls: at most one per item assumed");
-    return extra;
+    return { extra, missing };
   };
 
   const metric: Metric = {
@@ -208,20 +228,54 @@ export function createCostMetric(opts: CostMetricOptions): Metric {
         case "free":
           break;
       }
-      max += toolCost(ctx.attachments, ctx, flags, notes);
+      const tools = toolCost(ctx.attachments, ctx, flags, notes);
+      max += tools.extra;
       const ev: NodeEvaluation = { min, max, flags, rule: e.rule, source: resolved.source, key: resolved.key };
+      if (tools.missing) ev.incomplete = true;
       if (notes.length > 0) ev.note = notes.join("; ");
       return ev;
     },
   };
 
   if (opts.cloudFloor) {
-    const f = opts.cloudFloor;
-    const base = f.note ?? "n8n Cloud per-execution floor";
-    const note = f.currency === "USD" ? base : `${base} (in ${f.currency}, not converted to USD)`;
-    metric.perRun = () => ({ min: f.amount, max: f.amount, note });
+    const pr = floorPerRun(opts.cloudFloor, fxRatesFor(opts));
+    metric.perRun = () => ({ ...pr, ...(pr.flags ? { flags: [...pr.flags] } : {}) });
   }
   return metric;
+}
+
+/** fxRates for conversion: explicit option, else the given pricing table's, else the bundled table's. */
+function fxRatesFor(opts: CostMetricOptions): FxRates | undefined {
+  if (opts.fxRates) return opts.fxRates;
+  if (opts.prices && isPricingTable(opts.prices) && opts.prices.fxRates) return opts.prices.fxRates;
+  return loadBundled().fxRates;
+}
+
+/**
+ * The per-run value of a Cloud floor, in USD. A non-USD floor is converted with `fxRates`
+ * and carries `converted` plus the `converted-currency` flag. With no rate for its currency
+ * the amount is kept unconverted and the note says so (the UI must label it).
+ */
+function floorPerRun(f: CloudFloor, fxRates: FxRates | undefined): PerRunValue {
+  const base = f.note ?? "n8n Cloud per-execution floor";
+  if (f.currency.toUpperCase() === "USD") return { min: f.amount, max: f.amount, note: base };
+  let usd: UsdAmount | undefined;
+  try {
+    usd = fxRates ? convertToUsd(f.amount, f.currency, fxRates) : undefined;
+  } catch {
+    usd = undefined;
+  }
+  if (!usd?.converted) {
+    return { min: f.amount, max: f.amount, note: `${base} (in ${f.currency}, not converted to USD: no exchange rate)` };
+  }
+  const c = usd.converted;
+  return {
+    min: usd.usd,
+    max: usd.usd,
+    note: `${base} (converted from ${c.from} at 1 ${c.from} = ${c.rate} USD, rate as of ${c.asOf})`,
+    converted: c,
+    flags: ["converted-currency"],
+  };
 }
 
 /** n8n Cloud floor from a plan: price per month ÷ included executions, in the plan's currency. */

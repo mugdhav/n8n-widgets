@@ -94,7 +94,33 @@ export type Flag =
   | "subworkflow-unresolved" // Execute Workflow target not available
   | "cycle" // sub-workflow recursion cycle detected
   | "approximate" // heuristic (e.g. tokenizer) used
+  | "converted-currency" // a price was converted to USD from another currency (see `converted`)
   | "disabled"; // node disabled: contributes 0
+
+/** A value converted to USD: the original amount and the rate used. */
+export interface CurrencyConversion {
+  /** ISO 4217 code of the original currency, e.g. "EUR". */
+  from: string;
+  /** Original amount, in `from`. */
+  amount: number;
+  /** 1 `from` = `rate` USD. */
+  rate: number;
+  /** Date the rate refers to (YYYY-MM-DD). */
+  asOf: string;
+  /** Where the rate was published. */
+  sourceUrl: string;
+}
+
+/** Fixed per-run contribution of a metric (e.g. the n8n Cloud per-execution floor). */
+export interface PerRunValue {
+  min: number;
+  max: number;
+  note?: string;
+  /** Set when the value was converted to the metric unit from another currency. */
+  converted?: CurrencyConversion;
+  /** e.g. "converted-currency". */
+  flags?: Flag[];
+}
 
 /** Where a value came from, highest priority first. */
 export type Source = "node" | "workflow" | "user" | "calibrated" | "default";
@@ -148,7 +174,7 @@ export interface Metric {
    * Optional fixed per-run contribution independent of nodes
    * (e.g. n8n Cloud per-execution cost floor).
    */
-  perRun?(workflow: N8nWorkflow, options: EstimateOptions): { min: number; max: number; note?: string } | undefined;
+  perRun?(workflow: N8nWorkflow, options: EstimateOptions): PerRunValue | undefined;
 }
 
 export interface NodeResult extends NodeEvaluation {
@@ -174,7 +200,7 @@ export interface MetricResult {
   unknownNodes: string[];
   /** True if any counted node was excluded or marked `incomplete`. */
   incomplete: boolean;
-  perRun?: { min: number; max: number; note?: string };
+  perRun?: PerRunValue;
 }
 
 export type EstimateResult = Record<string, MetricResult>;

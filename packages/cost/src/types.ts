@@ -1,7 +1,7 @@
 // Author: Mugdha Vairagade
 // Types for the cost metric. Provider detection is injected (it lives in the extension adapter).
 import type { Flag, LayeredTable, N8nNode } from "@n8n-est/core";
-import type { PriceEntry, PricingTable } from "@n8n-est/pricing";
+import type { FxRates, PriceEntry, PricingTable } from "@n8n-est/pricing";
 
 export type ProviderKind = "llm" | "http" | "email" | "builtin" | "mcp" | "unknown";
 
@@ -54,4 +54,9 @@ export interface CostMetricOptions {
   defaultMaxOutputTokens?: number;
   /** Added once per run (the n8n Cloud execution floor). Absent: no per-run cost. */
   cloudFloor?: CloudFloor;
+  /**
+   * Exchange rates (`<FROM>/USD`) used to convert a non-USD floor to USD.
+   * Default: `prices.fxRates` when `prices` is a pricing table, else the bundled table's.
+   */
+  fxRates?: FxRates;
 }

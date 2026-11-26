@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import seed from "./seed.json";
 import {
   cloudPlans,
+  convertToUsd,
   loadBundled,
   lookupPrice,
   mergeTables,
@@ -154,5 +155,68 @@ describe("mergeTables", () => {
     mergeTables(base, override);
     expect(input(base.entries["openai:a"])).toBe(3);
     expect(base.entries["openai:custom"]).toBeUndefined();
+  });
+});
+
+describe("fxRates", () => {
+  const ECB = "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html";
+  const fx = (rate: unknown, over: Record<string, unknown> = {}) => ({
+    ...tableWith({}),
+    fxRates: { "EUR/USD": { rate, asOf: "2026-11-26", sourceUrl: ECB, ...over } },
+  });
+
+  it("is optional", () => {
+    expect(validatePricing(tableWith({})).ok).toBe(true);
+  });
+
+  it("accepts a valid rate", () => {
+    expect(validatePricing(fx(1.0975)).errors).toEqual([]);
+  });
+
+  it.each([0, -1, 1000, 5000, NaN, Infinity, "1.1"])("rejects rate %s", (rate) => {
+    expect(validatePricing(fx(rate)).ok).toBe(false);
+  });
+
+  it("rejects a bad date, a bad URL and a bad key", () => {
+    expect(validatePricing(fx(1.1, { asOf: "2026-02-30" })).ok).toBe(false);
+    expect(validatePricing(fx(1.1, { sourceUrl: "ftp://x.y" })).ok).toBe(false);
+    const badKey = { ...tableWith({}), fxRates: { eurusd: { rate: 1.1, asOf: "2026-11-26", sourceUrl: ECB } } };
+    expect(validatePricing(badKey).ok).toBe(false);
+  });
+
+  it("the bundled seed has an ECB EUR/USD rate", () => {
+    const r = loadBundled().fxRates?.["EUR/USD"];
+    expect(r).toBeDefined();
+    expect(r!.rate).toBeGreaterThan(0.5);
+    expect(r!.rate).toBeLessThan(2);
+    expect(r!.asOf).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(r!.sourceUrl).toMatch(/^https:\/\/www\.ecb\.europa\.eu\//);
+  });
+});
+
+describe("convertToUsd", () => {
+  const rates = { "EUR/USD": { rate: 1.1, asOf: "2026-11-26", sourceUrl: "https://www.ecb.europa.eu/x" } };
+  const want = { from: "EUR", amount: 0.008, rate: 1.1, asOf: "2026-11-26", sourceUrl: "https://www.ecb.europa.eu/x" };
+
+  it("passes USD through with no conversion", () => {
+    expect(convertToUsd(0.5, "USD", rates)).toEqual({ usd: 0.5 });
+  });
+
+  it("converts EUR with metadata (rates map or pricing table)", () => {
+    const a = convertToUsd(0.008, "EUR", rates);
+    expect(a.usd).toBeCloseTo(0.0088, 12);
+    expect(a.converted).toEqual(want);
+    const b = convertToUsd(0.008, "eur", { ...tableWith({}), fxRates: rates } as PricingTable);
+    expect(b.converted).toEqual(want);
+  });
+
+  it("uses the bundled table by default", () => {
+    const r = loadBundled().fxRates!["EUR/USD"]!;
+    expect(convertToUsd(10, "EUR").usd).toBeCloseTo(10 * r.rate, 12);
+  });
+
+  it("throws when no rate exists", () => {
+    expect(() => convertToUsd(1, "GBP", rates)).toThrow(/GBP\/USD/);
+    expect(() => convertToUsd(1, "EUR", tableWith({}) as PricingTable)).toThrow(/EUR\/USD/);
   });
 });
