@@ -30,13 +30,7 @@ const metric = createCostMetric({
  */
 const KNOWN_GAPS: Record<string, string> = {
   "synthetic/16-mcp-tool.json":
-    "core gap: the engine never evaluates ai_* sub-nodes, so the unpriced MCP Client sub-node cannot appear in unknownNodes or set incomplete; the cost metric flags the parent (Research Agent) instead",
-  "synthetic/13-subworkflow.json#withoutResolver":
-    "suspected fixture error: core adds subworkflow-unresolved to Run Child for every metric (the child's cost is unknown too), so cost unknownNodes is [Run Child], as for time; the expected file says []",
-  "synthetic/14-subworkflow-cycle.json":
-    "pending W2-F4: core now lifts the child's cycle flag onto Call B for every metric, so cost unknownNodes is [Call B]; the expected file says []",
-  "synthetic/14b-subworkflow-cycle-child.json":
-    "pending W2-F4: core now lifts the child's cycle flag onto Call A for every metric, so cost unknownNodes is [Call A]; the expected file says []",
+    "pending W2-G: the cost metric must return incomplete: true (core NodeEvaluation.incomplete) on an agent with an unpriced tool sub-node",
 };
 
 function checkCase(id: string, file: string, exp: ExpectedCost, o: ExpectedOptions | undefined): void {

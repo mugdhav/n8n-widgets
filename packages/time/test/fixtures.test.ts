@@ -39,18 +39,7 @@ const metric = createTimeMetric({ table, settings });
  * Whole cases skipped. Key: "<dir>/<fixture>[:variant]". Fixtures are not edited here;
  * each entry is reported for the owner to reconcile.
  */
-const SKIP: Record<string, string> = {
-  // Suspected fixture arithmetic error: Manual Trigger 0 + Run Child own 100/1000 +
-  // Use Result 100/1000 = 200/2000, but the variant expects 300/3000.
-  "synthetic/13-subworkflow.json:withoutResolver": "suspected fixture arithmetic error (200/2000 vs 300/3000)",
-  // pending W2-E reconcile: the fixture combines its two trigger roots as parallel
-  // starts (min = max(800, 200) = 800). With W2-E core, triggers are alternative starts,
-  // so min = 200 via "Run Once To Create Tables". max, criticalPath and flags still match.
-  "templates/20409-timed-quiz.json": "pending W2-E reconcile",
-  // pending W2-F4: core now drops a manual trigger next to a non-manual trigger, so the
-  // paths start at "When Executed by Another Workflow" instead of "Manual Trigger".
-  "synthetic/14-subworkflow-cycle.json": "pending W2-F4 (manual trigger dropped, paths start at the sub-workflow trigger)",
-};
+const SKIP: Record<string, string> = {};
 
 /**
  * Cases whose numbers and paths are checked, but whose unknownNodes / flags rely on an
@@ -58,10 +47,7 @@ const SKIP: Record<string, string> = {
  * a child workflow onto the calling node in the top-level workflow. Not a time-metric
  * issue (a metric cannot see child results). The flag check stays as it.todo.
  */
-const CORE_FLAG_LIFT: Record<string, string> = {
-  "synthetic/14-subworkflow-cycle.json": "Call B",
-  "synthetic/14b-subworkflow-cycle-child.json": "Call A",
-};
+const CORE_FLAG_LIFT: Record<string, string> = {};
 
 interface Case {
   id: string;
