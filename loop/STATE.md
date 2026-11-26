@@ -43,3 +43,4 @@ Last updated: 2026-11-26
 - 2026-11-27: W2-F3 merged (fixture corrections). Re-enabled all skipped fixture cases; only 16-mcp-tool waits on W2-G.
 - 2026-11-27: W2-F4: playground uses the real time + cost metrics (detectProvider + bundled pricing). Not yet viewed in a browser (W5 Playwright).
 - 2026-11-27: W2-G merged: time shown in seconds; USD with conversion marker (ECB EUR/USD 1.0975, rate dated 2026-11-26); agent with an unpriced tool is incomplete. No fixture skips remain.
+- 2026-11-27: W3-D merged: override storage (sync, sharded, host-keyed, versioned) and options page. W4-D merged: root README and 3 template walkthroughs computed with the shipped defaults (20409: ≥0.0s / ∞, $0 plan-based; 3100: 0.8–360 s, $0.00002–0.0025, incomplete because of an unknown host; 2677: 0.0–600 s, $0 plan-based). 389 tests.

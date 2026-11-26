@@ -21,12 +21,12 @@ Plan: `C:\Users\lenovo\.claude\plans\temporal-doodling-treehouse-of-454df847-af8
 | W3-A | 3 | Adapter saved-workflow path (public API) | extension | GATE-1 | todo | |
 | W3-B | 3 | Live-edit path (Pinia from `#app`, 300 ms debounce) | extension | GATE-1 | todo | |
 | W3-C | 3 | UI: pill, panel, click-to-edit 3 scopes, badges | extension/ui | W2-* | todo | |
-| W3-D | 3 | Options page + storage (sync sharded, host-keyed, versioned) | extension/options | W2-* | doing | |
+| W3-D | 3 | Options page + storage (sync sharded, host-keyed, versioned) | extension/options | W2-* | done | |
 | GATE-2 | – | Owner: GitHub Pages location for pricing JSON | – | – | todo | |
 | W4-A | 4 | Remote pricing fetch + fallback + "default changed" | pricing | GATE-2 | todo | offline test |
 | W4-B | 4 | Calibration from executions API | extension | W3-A | todo | |
 | W4-C | 4 | Docs, PRIVACY.md, TESTED_VERSIONS.md | docs | W3-* | todo | |
-| W4-D | 4 | `docs/examples/` walkthroughs for 3 templates | docs | W2-D | doing | |
+| W4-D | 4 | `docs/examples/` walkthroughs for 3 templates | docs | W2-D | done | |
 | W5 | 5 | E2E with Playwright (Chromium + unpacked extension, owner logs in once to the test workspace), GIF, benchmarks, code + security review, zip | all | W4-* | todo | acceptance criteria in both handoffs |
 
 ## v2 backlog (not built in v1)
