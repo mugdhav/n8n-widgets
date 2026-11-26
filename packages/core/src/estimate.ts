@@ -19,12 +19,14 @@
 //     Fan-out (one output wired to several nodes, or several outputs of a
 //     non-branching node) is parallel: min and max both take the max of branches.
 //     A Merge waits for all its inputs, which the longest path already models.
-//   IF / Switch (branching):
+//   IF / Switch / any node with onError "continueErrorOutput" (exclusive outputs):
 //     max: R(n) = total.max + max over all successors.
 //     min: R(n) = total.min + min over OUTPUT INDICES i of (max over targets of i).
 //          An output with no connection is a branch of length 0 (execution ends).
 //          IF has 2 outputs; Switch has max(wired outputs, rules + fallback,
-//          numberOutputs) outputs.
+//          numberOutputs) outputs. onError "continueErrorOutput" adds one error
+//          output after the normal ones (a plain node: success = 0, error = 1), so
+//          min takes the shorter of success / error and max the longer.
 //   Loop Over Items (splitInBatches v3, loop output = index 1, done = index 0):
 //     R(n) = total(n) + R(loop branch) + R(done branch)  (sequential, not parallel).
 //     splitInBatches v1/v2 has one output and is treated as a plain node.
@@ -33,7 +35,10 @@
 //     over triggers of R_max. Nodes no trigger reaches get the note "not connected
 //     to a trigger" and are left out of totals, items, unknownNodes and incomplete.
 //     In a sub-workflow (depth > 0) only executeWorkflowTrigger / start roots count
-//     when present. Without any trigger: min = max over roots of R_min, max = max
+//     when present. If any remaining trigger is not a manualTrigger, the manualTrigger
+//     roots are dropped too: nodes only they reach are left out the same way, with
+//     the note "manual-only chain (editor runs only)". Only manual triggers -> they
+//     count as before. Without any trigger: min = max over roots of R_min, max = max
 //     over roots of R_max (every root is a parallel start). Then metric.perRun is
 //     added once.
 //
@@ -64,6 +69,9 @@
 //   The resolved workflow is estimated recursively with the same metrics; its
 //   path min / max (without its perRun) is added to the node's value, multiplied by
 //   items when parameters.mode === "each". A child's `incomplete` propagates.
+//   If a counted child node carries "cycle" or "subworkflow-unresolved" (also lifted
+//   from deeper levels), the calling node gets that flag too, so it is listed in
+//   this level's unknownNodes. Other child unknownNodes are not passed up.
 //   options.waitForSubWorkflow === false (or top-level waitForSubWorkflow === false):
 //   fire-and-forget, the child is not added; note "sub-workflow not awaited".
 //   Id already on the call stack -> flag "cycle" (contributes 0).
@@ -72,7 +80,9 @@
 //
 // Unknown nodes: a node with any of "unknown-type", "unknown-price",
 //   "expression-unresolved", "unknown-host", "subworkflow-unresolved", "cycle" is
-//   listed in unknownNodes. `excluded` evaluations set `incomplete`.
+//   listed in unknownNodes. `excluded` evaluations contribute 0 and set `incomplete`.
+//   `incomplete: true` evaluations keep their value but set `incomplete` and list the
+//   node in unknownNodes (e.g. an unpriced tool on a priced AI Agent).
 //
 // Retries are not handled here; metrics read retryOnFail / maxTries themselves.
 // ===================================================================================
@@ -100,6 +110,9 @@ export const UNKNOWN_FLAGS: readonly Flag[] = [
   "subworkflow-unresolved",
   "cycle",
 ];
+
+/** Child flags copied onto the calling Execute Workflow node. */
+const LIFTED_FLAGS: readonly Flag[] = ["cycle", "subworkflow-unresolved"];
 
 const DEFAULT_MAX_DEPTH = 5;
 
@@ -140,8 +153,14 @@ export function estimate(
   }).result;
 }
 
+function continuesOnErrorOutput(node: N8nNode): boolean {
+  return node.onError === "continueErrorOutput";
+}
+
+/** Nodes whose outputs are alternatives: IF, Switch, and error-output nodes (success vs error). */
 function isBranching(node: N8nNode): boolean {
-  return node.type === NODE_TYPES.if || node.type === NODE_TYPES.switch;
+  if (node.type === NODE_TYPES.if || node.type === NODE_TYPES.switch) return true;
+  return continuesOnErrorOutput(node) && !isLoopV3(node);
 }
 
 function isLoopV3(node: N8nNode): boolean {
@@ -149,7 +168,10 @@ function isLoopV3(node: N8nNode): boolean {
 }
 
 function declaredOutputs(node: N8nNode): number {
-  if (node.type === NODE_TYPES.if) return 2;
+  // continueErrorOutput appends one error output after the normal outputs.
+  const errorOut = continuesOnErrorOutput(node) ? 1 : 0;
+  if (node.type === NODE_TYPES.if) return 2 + errorOut;
+  if (node.type !== NODE_TYPES.switch) return 1 + errorOut;
   const p = node.parameters ?? {};
   let n = 0;
   const rules = (p.rules as { values?: unknown[]; rules?: unknown[] } | undefined) ?? undefined;
@@ -158,7 +180,7 @@ function declaredOutputs(node: N8nNode): number {
   const opts = p.options as { fallbackOutput?: unknown } | undefined;
   if (opts?.fallbackOutput === "extra") n += 1;
   if (typeof p.numberOutputs === "number") n = Math.max(n, p.numberOutputs);
-  return n;
+  return n + errorOut;
 }
 
 /**
@@ -308,6 +330,10 @@ function estimateInternal(
     });
     if (entry.length > 0) triggers = entry;
   }
+  // A manual trigger only runs from the editor. When a production trigger exists,
+  // manual-only chains (one-off setup, tests) are left out of the totals.
+  const isManual = (r: string): boolean => graph.nodes.get(r)!.type === NODE_TYPES.manualTrigger;
+  if (triggers.some((r) => !isManual(r))) triggers = triggers.filter((r) => !isManual(r));
   const hasTriggers = triggers.length > 0;
   /** Nodes reachable from an active trigger (all nodes when there is no trigger). */
   const reachable = new Set<string>(hasTriggers ? [] : order);
@@ -317,6 +343,17 @@ function estimateInternal(
       const n = q.pop()!;
       if (reachable.has(n)) continue;
       reachable.add(n);
+      for (const e of graph.out.get(n) ?? []) q.push(e.to);
+    }
+  }
+  /** Unreached nodes that a dropped manual trigger reaches (note differs). */
+  const manualOnly = new Set<string>();
+  {
+    const q = roots.filter((r) => isManual(r) && !reachable.has(r));
+    while (q.length > 0) {
+      const n = q.pop()!;
+      if (manualOnly.has(n) || reachable.has(n)) continue;
+      manualOnly.add(n);
       for (const e of graph.out.get(n) ?? []) q.push(e.to);
     }
   }
@@ -442,17 +479,26 @@ function estimateInternal(
           subMax = each ? mul(childPath.max, items.max) : childPath.max;
         }
         if (child?.incomplete && reachable.has(n)) incomplete = true;
+        // Lift a cycle / unresolved call inside the child onto this calling node.
+        for (const f of LIFTED_FLAGS) {
+          const at = (child?.unknownNodes ?? []).filter((c) => child!.perNode[c]?.flags.includes(f));
+          if (at.length === 0) continue;
+          addFlag(f);
+          const msg = `${f} inside sub-workflow at ${at.join(", ")}`;
+          note = note ? `${note}; ${msg}` : msg;
+        }
       }
       if (!reachable.has(n)) {
-        note = note ? `${note}; not connected to a trigger` : "not connected to a trigger";
+        const why = manualOnly.has(n) ? "manual-only chain (editor runs only)" : "not connected to a trigger";
+        note = note ? `${note}; ${why}` : why;
       }
 
-      if (ev.excluded && reachable.has(n)) incomplete = true;
+      if ((ev.excluded || ev.incomplete) && reachable.has(n)) incomplete = true;
       const ownMin = ev.excluded ? 0 : ev.min;
       const ownMax = ev.excluded ? 0 : ev.max;
       const value = { min: ownMin + subMin, max: ownMax + subMax };
       const total = { min: mul(value.min, r.min), max: mul(value.max, r.max) };
-      if (reachable.has(n) && flags.some((f) => UNKNOWN_FLAGS.includes(f))) unknownNodes.push(n);
+      if (reachable.has(n) && (ev.incomplete || flags.some((f) => UNKNOWN_FLAGS.includes(f)))) unknownNodes.push(n);
 
       const nr: NodeResult = {
         ...ev,

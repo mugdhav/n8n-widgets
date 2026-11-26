@@ -24,6 +24,12 @@ export interface N8nNode {
   maxTries?: number;
   waitBetweenTries?: number;
   executeOnce?: boolean;
+  /**
+   * "stopWorkflow" (default), "continueRegularOutput" or "continueErrorOutput".
+   * With "continueErrorOutput" the node gets an extra error output after its normal
+   * outputs, and success vs error are exclusive branches (like IF).
+   */
+  onError?: string;
 }
 
 export interface ConnectionTarget {
@@ -108,6 +114,12 @@ export interface NodeEvaluation {
   max: number;
   /** When true the node's value is excluded from totals and the result is marked incomplete. */
   excluded?: boolean;
+  /**
+   * When true the value still counts, but part of it is missing (e.g. an unpriced
+   * tool attached to a priced AI Agent): the result is marked incomplete and the node
+   * is listed in unknownNodes. Use `excluded` instead when the value itself is unknown.
+   */
+  incomplete?: boolean;
   flags: Flag[];
   /** Rule kind that produced the value, e.g. "fixed", "fromParam", "perToken". */
   rule?: string;
@@ -160,7 +172,7 @@ export interface MetricResult {
   perNode: Record<string, NodeResult>;
   /** Nodes whose value is a guess or missing and should prompt "set a value". */
   unknownNodes: string[];
-  /** True if any node was excluded from the total. */
+  /** True if any counted node was excluded or marked `incomplete`. */
   incomplete: boolean;
   perRun?: { min: number; max: number; note?: string };
 }

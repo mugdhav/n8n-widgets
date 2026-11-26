@@ -297,6 +297,35 @@ describe("estimate: sub-workflows", () => {
     expect(r.unknownNodes).toEqual(["Me"]);
   });
 
+  it("lifts a cycle inside the child onto the top-level calling node", () => {
+    const a = wf(["A1", { name: "CallB", type: EXEC, parameters: { workflowId: "b" } }], [["A1", "CallB"]], { id: "a" });
+    const b = wf(["B1", { name: "CallA", type: EXEC, parameters: { workflowId: "a" } }], [["B1", "CallA"]], { id: "b" });
+    const all: Record<string, N8nWorkflow> = { a, b };
+    const r = time(a, { resolveSubworkflow: (id: string) => all[id] });
+    expect(r.perNode.CallB!.flags).toContain("cycle");
+    expect(r.perNode.CallB!.note).toContain("CallA");
+    expect(r.unknownNodes).toEqual(["CallB"]);
+  });
+
+  it("lifts an unresolved call two levels up, but not other child unknowns", () => {
+    const c = wf(
+      [{ name: "Odd", type: "test.unknown" }, { name: "CallX", type: EXEC, parameters: { workflowId: "missing" } }],
+      [["Odd", "CallX"]],
+      { id: "c" },
+    );
+    const b = wf([{ name: "CallC", type: EXEC, parameters: { workflowId: "c" } }], [], { id: "b" });
+    const a = wf([{ name: "CallB", type: EXEC, parameters: { workflowId: "b" } }], [], { id: "a" });
+    const all: Record<string, N8nWorkflow> = { a, b, c };
+    const r = time(a, { resolveSubworkflow: (id: string) => all[id] });
+    expect(r.perNode.CallB!.flags).toContain("subworkflow-unresolved");
+    expect(r.perNode.CallB!.flags).not.toContain("unknown-type");
+    expect(r.unknownNodes).toEqual(["CallB"]);
+    // Child-only unknowns (no cycle / unresolved) still stay in the child.
+    const onlyOdd = wf([{ name: "Odd", type: "test.unknown" }], [], { id: "c" });
+    const r2 = time(b, { resolveSubworkflow: () => onlyOdd });
+    expect(r2.unknownNodes).toEqual([]);
+  });
+
   it("stops at maxDepth", () => {
     const deep = (n: number): N8nWorkflow =>
       wf([{ name: "Call", type: EXEC, parameters: { workflowId: `w${n + 1}` } }], [], { id: `w${n}` });
@@ -322,7 +351,7 @@ describe("estimate: triggers", () => {
 
   it("several triggers are alternatives: min = shortest chain, max = longest", () => {
     const w = wf(
-      [{ name: "T1", type: MANUAL }, "A", { name: "T2", type: HOOK }, "B", "C"],
+      [{ name: "T1", type: "n8n-nodes-base.scheduleTrigger" }, "A", { name: "T2", type: HOOK }, "B", "C"],
       [["T1", "A"], ["T2", "B"], ["B", "C"]],
     );
     const r = time(w);
@@ -364,9 +393,108 @@ describe("estimate: triggers", () => {
     const r = time(parent, { resolveSubworkflow: () => child });
     expect(r.perNode.Exec!.max).toBe(300);
     expect(r.max).toBe(400);
-    // Run on its own, the child's two triggers are alternatives.
+    expect(r.perNode.Exec!.note).toBeUndefined();
+    // Run on its own, the manual chain is still editor-only next to the real trigger.
     const own = time(child);
-    expect([own.min, own.max]).toEqual([200, 400]);
+    expect([own.min, own.max]).toEqual([200, 200]);
+    expect(own.perNode.M3!.note).toBe("manual-only chain (editor runs only)");
+  });
+
+  it("drops manual-only chains when a non-manual trigger exists", () => {
+    const w = wf(
+      [
+        { name: "Setup", type: MANUAL },
+        "Create",
+        { name: "Odd", type: "test.unknown" },
+        { name: "Hook", type: HOOK },
+        "B",
+        "Shared",
+      ],
+      [["Setup", "Create"], ["Create", "Odd"], ["Odd", "Shared"], ["Hook", "B"], ["B", "Shared"]],
+    );
+    const r = time(w);
+    expect([r.min, r.max]).toEqual([300, 300]);
+    expect(r.criticalPath).toEqual(["Hook", "B", "Shared"]);
+    expect(r.minPath).toEqual(["Hook", "B", "Shared"]);
+    for (const n of ["Setup", "Create", "Odd"]) expect(r.perNode[n]!.note).toBe("manual-only chain (editor runs only)");
+    expect(r.perNode.Shared!.note).toBeUndefined();
+    expect(r.unknownNodes).toEqual([]);
+    expect(r.incomplete).toBe(false);
+  });
+
+  it("keeps manual triggers when they are the only triggers", () => {
+    const w = wf(
+      [{ name: "M1", type: MANUAL }, "A", { name: "M2", type: MANUAL }, "B", "C", "Stray"],
+      [["M1", "A"], ["M2", "B"], ["B", "C"]],
+    );
+    const r = time(w);
+    expect([r.min, r.max]).toEqual([200, 300]);
+    expect(r.perNode.A!.note).toBeUndefined();
+    expect(r.perNode.Stray!.note).toBe("not connected to a trigger");
+  });
+});
+
+describe("estimate: error outputs", () => {
+  it("onError continueErrorOutput: success and error outputs are exclusive", () => {
+    const r = time(
+      wf(
+        ["T", { name: "Http", onError: "continueErrorOutput" }, "S1", "S2", "E1"],
+        [["T", "Http"], ["Http", "S1", 0], ["S1", "S2"], ["Http", "E1", 1]],
+      ),
+    );
+    expect([r.min, r.max]).toEqual([300, 400]);
+    expect(r.minPath).toEqual(["T", "Http", "E1"]);
+    expect(r.criticalPath).toEqual(["T", "Http", "S1", "S2"]);
+  });
+
+  it("an unwired error output is a 0-length branch", () => {
+    const r = time(wf(["T", { name: "Http", onError: "continueErrorOutput" }, "S1"], [["T", "Http"], ["Http", "S1", 0]]));
+    expect([r.min, r.max]).toEqual([200, 300]);
+  });
+
+  it("without continueErrorOutput both outputs stay parallel", () => {
+    const r = time(
+      wf(["T", { name: "Http", onError: "continueRegularOutput" }, "S1", "E1"], [["T", "Http"], ["Http", "S1", 0], ["Http", "E1", 1]]),
+    );
+    expect([r.min, r.max]).toEqual([300, 300]);
+  });
+
+  it("IF with continueErrorOutput has a third (error) output", () => {
+    const r = time(
+      wf(
+        ["T", { name: "If", type: IF, onError: "continueErrorOutput" }, "A1", "A2", "B1", "B2"],
+        [["T", "If"], ["If", "A1", 0], ["A1", "A2"], ["If", "B1", 1], ["B1", "B2"]],
+      ),
+    );
+    // Output 2 (error) is unwired: min ends at the IF.
+    expect([r.min, r.max]).toEqual([200, 400]);
+  });
+});
+
+describe("estimate: metric-marked incomplete", () => {
+  const partial: Metric = {
+    id: "cost",
+    unit: "USD",
+    evaluate: (node) =>
+      node.name === "Agent" ? { min: 2, max: 3, incomplete: true, flags: [], note: "tool unpriced" } : { min: 1, max: 1, flags: [] },
+  };
+
+  it("keeps the value but marks the result incomplete and lists the node", () => {
+    const r = estimate(wf(["T", "Agent", "Z"], [["T", "Agent"], ["Agent", "Z"]]), [partial]).cost!;
+    expect([r.min, r.max]).toEqual([4, 5]);
+    expect(r.incomplete).toBe(true);
+    expect(r.unknownNodes).toEqual(["Agent"]);
+    expect(r.perNode.Agent!.total).toEqual({ min: 2, max: 3 });
+  });
+
+  it("is ignored on nodes no trigger reaches", () => {
+    const w = wf(
+      [{ name: "T", type: "n8n-nodes-base.webhook" }, "Z", "Agent"],
+      [["T", "Z"]],
+    );
+    const r = estimate(w, [partial]).cost!;
+    expect(r.incomplete).toBe(false);
+    expect(r.unknownNodes).toEqual([]);
   });
 });
 

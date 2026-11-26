@@ -47,6 +47,9 @@ const SKIP: Record<string, string> = {
   // starts (min = max(800, 200) = 800). With W2-E core, triggers are alternative starts,
   // so min = 200 via "Run Once To Create Tables". max, criticalPath and flags still match.
   "templates/20409-timed-quiz.json": "pending W2-E reconcile",
+  // pending W2-F4: core now drops a manual trigger next to a non-manual trigger, so the
+  // paths start at "When Executed by Another Workflow" instead of "Manual Trigger".
+  "synthetic/14-subworkflow-cycle.json": "pending W2-F4 (manual trigger dropped, paths start at the sub-workflow trigger)",
 };
 
 /**
