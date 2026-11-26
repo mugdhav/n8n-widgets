@@ -53,6 +53,15 @@ importers:
       '@n8n-est/core':
         specifier: workspace:*
         version: link:../core
+      '@n8n-est/cost':
+        specifier: workspace:*
+        version: link:../cost
+      '@n8n-est/pricing':
+        specifier: workspace:*
+        version: link:../pricing
+      '@n8n-est/time':
+        specifier: workspace:*
+        version: link:../time
       preact:
         specifier: ^10.29.8
         version: 10.29.8

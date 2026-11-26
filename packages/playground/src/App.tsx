@@ -4,7 +4,7 @@ import { estimate, type EstimateResult } from "@n8n-est/core";
 import { Panel } from "../../extension/src/ui/Panel";
 import { Pill } from "../../extension/src/ui/Pill";
 import { EXAMPLES } from "./examples";
-import { METRICS, METRICS_ARE_PLACEHOLDER } from "./metrics";
+import { METRICS_ARE_PLACEHOLDER, createMetrics } from "./metrics";
 import { DEFAULT_ASSUMED_ITEMS, DEFAULT_CHARS_PER_TOKEN, buildOptions, parseWorkflowJson } from "./parse";
 import { ShadowView } from "./ShadowView";
 
@@ -21,7 +21,8 @@ function compute(text: string, items: string, cpt: string): Output {
   const parsed = parseWorkflowJson(text);
   if (!parsed.ok) return { error: parsed.error, warnings: [] };
   try {
-    const result = estimate(parsed.workflow, METRICS, buildOptions(items, cpt));
+    const options = buildOptions(items, cpt);
+    const result = estimate(parsed.workflow, createMetrics(options), options);
     return { result, rowOrder: parsed.workflow.nodes.map((n) => n.name), warnings: parsed.warnings };
   } catch (err) {
     return { error: `Estimate failed: ${err instanceof Error ? err.message : String(err)}`, warnings: parsed.warnings };

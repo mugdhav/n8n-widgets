@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { estimate } from "@n8n-est/core";
 import { buildOptions, jsonErrorOffset, lineCol, parseWorkflowJson, readNumber } from "./parse";
-import { METRICS } from "./metrics";
+import { createMetrics } from "./metrics";
 
 const bare = {
   name: "Demo",
@@ -96,12 +96,14 @@ describe("number inputs", () => {
   });
 });
 
-describe("placeholder metrics", () => {
-  it("estimates the parsed workflow: Wait 5 s + 100 ms trigger", () => {
+describe("real metrics", () => {
+  it("estimates the parsed workflow: trigger 0 ms + Wait 5 s, and a cost result", () => {
     const r = parseWorkflowJson(JSON.stringify(bare));
     if (!r.ok) throw new Error(r.error);
-    const res = estimate(r.workflow, METRICS, buildOptions("1", "4"));
-    expect(res.time?.min).toBe(5100);
+    const opts = buildOptions("1", "4");
+    const res = estimate(r.workflow, createMetrics(opts), opts);
+    expect(res.time?.min).toBe(5000);
+    expect(res.cost).toBeDefined();
     expect(res.time?.criticalPath).toEqual(["Start", "Wait"]);
   });
 });

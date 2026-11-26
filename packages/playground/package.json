@@ -14,7 +14,10 @@
   },
   "dependencies": {
     "@n8n-est/core": "workspace:*",
-    "preact": "^10.29.8"
+    "preact": "^10.29.8",
+    "@n8n-est/time": "workspace:*",
+    "@n8n-est/cost": "workspace:*",
+    "@n8n-est/pricing": "workspace:*"
   },
   "devDependencies": {
     "vite": "^8.4.0"
