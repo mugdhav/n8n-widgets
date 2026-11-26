@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { estimate, type N8nWorkflow } from "./index.js";
+import { estimate, isTriggerType, type Metric, type N8nWorkflow } from "./index.js";
 import { fakeTime, unitMetric, wf } from "../test/helpers.js";
 
 const IF = "n8n-nodes-base.if";
@@ -303,5 +303,134 @@ describe("estimate: sub-workflows", () => {
     const r = time(deep(0), { resolveSubworkflow: (id: string) => deep(Number(id.slice(1))), maxDepth: 2 });
     // w0.Call -> w1.Call -> w2.Call (depth 2, cannot go to 3)
     expect(r.max).toBe(300);
+  });
+});
+
+describe("estimate: triggers", () => {
+  const MANUAL = "n8n-nodes-base.manualTrigger";
+  const HOOK = "n8n-nodes-base.webhook";
+  const SUBTRIG = "n8n-nodes-base.executeWorkflowTrigger";
+
+  it("recognises trigger types", () => {
+    expect(isTriggerType(HOOK)).toBe(true);
+    expect(isTriggerType("@n8n/n8n-nodes-langchain.chatTrigger")).toBe(true);
+    expect(isTriggerType("n8n-nodes-base.gmailTrigger")).toBe(true);
+    expect(isTriggerType("custom.someTRIGGER")).toBe(true);
+    expect(isTriggerType("n8n-nodes-base.start")).toBe(true);
+    expect(isTriggerType("n8n-nodes-base.noOp")).toBe(false);
+  });
+
+  it("several triggers are alternatives: min = shortest chain, max = longest", () => {
+    const w = wf(
+      [{ name: "T1", type: MANUAL }, "A", { name: "T2", type: HOOK }, "B", "C"],
+      [["T1", "A"], ["T2", "B"], ["B", "C"]],
+    );
+    const r = time(w);
+    expect([r.min, r.max]).toEqual([200, 300]);
+    expect(r.criticalPath).toEqual(["T2", "B", "C"]);
+    expect(r.minPath).toEqual(["T1", "A"]);
+  });
+
+  it("ignores stray non-trigger roots for totals but lists them with a note", () => {
+    const w = wf(
+      [{ name: "T", type: MANUAL }, "A", "Stray", { name: "Lost", type: "test.unknown" }, "Merge"],
+      [["T", "A"], ["Stray", "Lost"], ["Lost", "Merge"], ["A", "Merge"]],
+    );
+    const r = time(w);
+    expect([r.min, r.max]).toEqual([300, 300]);
+    expect(r.perNode.Stray!.note).toBe("not connected to a trigger");
+    expect(r.perNode.Lost!.note).toBe("not connected to a trigger");
+    expect(r.perNode.Merge!.note).toBeUndefined();
+    expect(r.unknownNodes).toEqual([]);
+    expect(r.criticalPath).toEqual(["T", "A", "Merge"]);
+  });
+
+  it("without any trigger, every root is still a parallel start", () => {
+    const r = time(wf(["A", "B", "C"], [["B", "C"]]));
+    expect([r.min, r.max]).toEqual([200, 200]);
+    expect(r.perNode.A!.note).toBeUndefined();
+  });
+
+  it("a sub-workflow starts at its Execute Workflow Trigger, not its manual trigger", () => {
+    const child = wf(
+      [{ name: "Manual", type: MANUAL }, "M1", "M2", "M3", { name: "Start", type: SUBTRIG }, "E1"],
+      [["Manual", "M1"], ["M1", "M2"], ["M2", "M3"], ["Start", "E1"]],
+      { id: "child" },
+    );
+    const parent = wf(
+      [{ name: "T", type: MANUAL }, { name: "Exec", type: EXEC, parameters: { workflowId: "child" } }],
+      [["T", "Exec"]],
+    );
+    const r = time(parent, { resolveSubworkflow: () => child });
+    expect(r.perNode.Exec!.max).toBe(300);
+    expect(r.max).toBe(400);
+    // Run on its own, the child's two triggers are alternatives.
+    const own = time(child);
+    expect([own.min, own.max]).toEqual([200, 400]);
+  });
+});
+
+describe("estimate: fire-and-forget sub-workflows", () => {
+  const child = wf(["C1", "C2"], [["C1", "C2"]], { id: "child" });
+
+  it("does not add the child when waitForSubWorkflow is false", () => {
+    for (const parameters of [
+      { workflowId: "child", options: { waitForSubWorkflow: false } },
+      { workflowId: "child", waitForSubWorkflow: false },
+    ]) {
+      const r = time(wf(["A", { name: "Exec", type: EXEC, parameters }], [["A", "Exec"]]), {
+        resolveSubworkflow: () => child,
+      });
+      expect(r.perNode.Exec!.max).toBe(100);
+      expect(r.perNode.Exec!.note).toBe("sub-workflow not awaited");
+      expect(r.perNode.Exec!.flags).not.toContain("subworkflow-unresolved");
+      expect(r.max).toBe(200);
+    }
+  });
+
+  it("still adds the child when waitForSubWorkflow is true", () => {
+    const parent = wf(
+      ["A", { name: "Exec", type: EXEC, parameters: { workflowId: "child", options: { waitForSubWorkflow: true } } }],
+      [["A", "Exec"]],
+    );
+    expect(time(parent, { resolveSubworkflow: () => child }).perNode.Exec!.max).toBe(300);
+  });
+});
+
+describe("estimate: Merge item counts", () => {
+  const MERGE = "n8n-nodes-base.merge";
+  const seen: Record<string, { min: number; max: number }> = {};
+  const recorder: Metric = {
+    id: "rec",
+    unit: "n",
+    evaluate(node, ctx) {
+      seen[node.name] = ctx.items;
+      return { min: 1, max: 1, flags: [] };
+    },
+  };
+  const build = (parameters?: Record<string, unknown>): N8nWorkflow =>
+    wf(
+      [
+        { name: "T", type: "n8n-nodes-base.manualTrigger" },
+        "A",
+        "B",
+        { name: "M", type: MERGE, typeVersion: 3, ...(parameters ? { parameters } : {}) },
+        "Z",
+      ],
+      [["T", "A"], ["T", "B"], ["A", "M"], ["B", "M"], ["M", "Z"]],
+      { pinData: { A: [{}, {}, {}], B: [{}, {}] } },
+    );
+
+  it("append (explicit or default mode): max = sum of inputs, min = largest input", () => {
+    for (const p of [undefined, { mode: "append" }]) {
+      estimate(build(p), [recorder]);
+      expect(seen.M).toEqual({ min: 3, max: 5 });
+      expect(seen.Z).toEqual({ min: 3, max: 5 });
+    }
+  });
+
+  it("other modes keep min / max over inputs", () => {
+    estimate(build({ mode: "combine" }), [recorder]);
+    expect(seen.Z).toEqual({ min: 2, max: 3 });
   });
 });

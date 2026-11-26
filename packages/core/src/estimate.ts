@@ -28,13 +28,20 @@
 //   Loop Over Items (splitInBatches v3, loop output = index 1, done = index 0):
 //     R(n) = total(n) + R(loop branch) + R(done branch)  (sequential, not parallel).
 //     splitInBatches v1/v2 has one output and is treated as a plain node.
-//   Workflow: min = max over roots of R_min, max = max over roots of R_max
-//     (every root is a parallel start). Then metric.perRun is added once.
+//   Workflow with trigger roots (isTriggerType): triggers are ALTERNATIVE starts
+//     (n8n runs one per execution): min = min over triggers of R_min, max = max
+//     over triggers of R_max. Nodes no trigger reaches get the note "not connected
+//     to a trigger" and are left out of totals, items, unknownNodes and incomplete.
+//     In a sub-workflow (depth > 0) only executeWorkflowTrigger / start roots count
+//     when present. Without any trigger: min = max over roots of R_min, max = max
+//     over roots of R_max (every root is a parallel start). Then metric.perRun is
+//     added once.
 //
 // Items (ctx.items, always >= 1)
 //   Root: pinData[root].length, else options.assumedItems ?? 1 (assumed).
 //   Node output: pinData[node].length if pinned, else its input items.
-//   Node input: min / max over incoming edges (no summing at Merge).
+//   Node input: min / max over incoming edges. Merge in append mode (mode
+//   "append" or missing; default in v1-v3): max = SUM of inputs, min = max of inputs.
 //   splitInBatches loop output carries min(batchSize, items) per iteration.
 //   executeOnce nodes see 1 item.
 //
@@ -57,6 +64,8 @@
 //   The resolved workflow is estimated recursively with the same metrics; its
 //   path min / max (without its perRun) is added to the node's value, multiplied by
 //   items when parameters.mode === "each". A child's `incomplete` propagates.
+//   options.waitForSubWorkflow === false (or top-level waitForSubWorkflow === false):
+//   fire-and-forget, the child is not added; note "sub-workflow not awaited".
 //   Id already on the call stack -> flag "cycle" (contributes 0).
 //   Depth > maxDepth (default 5), missing resolver, expression id or unresolvable
 //   target -> flag "subworkflow-unresolved" (contributes 0).
@@ -69,7 +78,7 @@
 // ===================================================================================
 
 import { isExpression } from "./expression.js";
-import { NODE_TYPES, buildGraph, subNodeNames, topologicalOrder } from "./graph.js";
+import { NODE_TYPES, buildGraph, isTriggerType, subNodeNames, topologicalOrder } from "./graph.js";
 import type {
   EstimateOptions,
   EstimateResult,
@@ -152,6 +161,32 @@ function declaredOutputs(node: N8nNode): number {
   return n;
 }
 
+/**
+ * Merge in append mode outputs the items of every input one after another.
+ * `mode` defaults to "append" in every Merge version (n8n source
+ * packages/nodes-base/nodes/Merge/v1/MergeV1.node.ts, v2/MergeV2.node.ts and
+ * v3/actions/mode/index.ts all declare `default: 'append'`), so a missing mode is append.
+ */
+function isMergeAppend(node: N8nNode): boolean {
+  if (node.type !== NODE_TYPES.merge) return false;
+  const mode = node.parameters?.mode;
+  return mode === undefined || mode === "append";
+}
+
+/**
+ * "Wait For Sub-Workflow Completion" (default on). n8n source
+ * packages/nodes-base/nodes/ExecuteWorkflow/ExecuteWorkflow/ExecuteWorkflow.node.ts
+ * declares it as `options.waitForSubWorkflow` (boolean, default true, versions 1-1.4);
+ * docs: https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.executeworkflow
+ * ("Node options"). A top-level `waitForSubWorkflow` is accepted too, in case of
+ * version differences.
+ */
+function awaitsSubworkflow(node: N8nNode): boolean {
+  const p = node.parameters ?? {};
+  const opts = p.options as { waitForSubWorkflow?: unknown } | undefined;
+  return opts?.waitForSubWorkflow !== false && p.waitForSubWorkflow !== false;
+}
+
 function batchSizeOf(node: N8nNode): number | undefined {
   const v = node.parameters?.batchSize;
   if (v === undefined) return (node.typeVersion ?? 1) >= 3 ? 1 : 10;
@@ -193,6 +228,7 @@ function findLoops(graph: WorkflowGraph): Map<string, LoopInfo> {
 type SubOutcome =
   | { kind: "ok"; internal: Internal }
   | { kind: "flag"; flag: Flag; note: string }
+  | { kind: "notAwaited" }
   | { kind: "none" };
 
 function subworkflowTarget(node: N8nNode): { id: string; workflow?: N8nWorkflow } | undefined {
@@ -226,6 +262,7 @@ function resolveSub(
   call: CallCtx,
 ): SubOutcome {
   if (node.type !== NODE_TYPES.executeWorkflow || node.disabled) return { kind: "none" };
+  if (!awaitsSubworkflow(node)) return { kind: "notAwaited" };
   const target = subworkflowTarget(node);
   if (!target) return { kind: "flag", flag: "subworkflow-unresolved", note: "sub-workflow target not static" };
   if (call.stack.includes(target.id)) {
@@ -259,6 +296,31 @@ function estimateInternal(
     return Array.isArray(d) ? d.length : undefined;
   };
 
+  /* ---- triggers: alternative starts ---- */
+  // n8n runs one trigger per execution. When the workflow is called as a
+  // sub-workflow, only its Execute Workflow Trigger (or legacy Start) runs.
+  const roots = graph.roots.filter((r) => !subs.has(r));
+  let triggers = roots.filter((r) => isTriggerType(graph.nodes.get(r)!.type));
+  if (call.depth > 0) {
+    const entry = triggers.filter((r) => {
+      const t = graph.nodes.get(r)!.type;
+      return t === NODE_TYPES.executeWorkflowTrigger || t === "n8n-nodes-base.start";
+    });
+    if (entry.length > 0) triggers = entry;
+  }
+  const hasTriggers = triggers.length > 0;
+  /** Nodes reachable from an active trigger (all nodes when there is no trigger). */
+  const reachable = new Set<string>(hasTriggers ? [] : order);
+  if (hasTriggers) {
+    const q = [...triggers];
+    while (q.length > 0) {
+      const n = q.pop()!;
+      if (reachable.has(n)) continue;
+      reachable.add(n);
+      for (const e of graph.out.get(n) ?? []) q.push(e.to);
+    }
+  }
+
   /* ---- items and runs (metric independent) ---- */
   const itemsIn = new Map<string, Items>();
   const itemsOut = new Map<string, Items>();
@@ -276,11 +338,21 @@ function estimateInternal(
 
   for (const n of order) {
     const node = graph.nodes.get(n)!;
-    const inEdges = graph.in.get(n) ?? [];
+    // Edges from nodes no trigger reaches never carry items.
+    const inEdges = (graph.in.get(n) ?? []).filter((e) => !reachable.has(n) || reachable.has(e.from));
     let items: Items;
     if (inEdges.length === 0) {
       const p = pin(n);
       items = p !== undefined ? { min: p, max: p, assumed: false } : { min: assumedDefault, max: assumedDefault, assumed: true };
+    } else if (isMergeAppend(node)) {
+      // Append outputs every input's items: max = sum of inputs, min = largest input.
+      items = { min: 0, max: 0, assumed: false };
+      for (const e of inEdges) {
+        const ei = edgeItems(e);
+        items.min = Math.max(items.min, ei.min);
+        items.max += ei.max;
+        items.assumed ||= ei.assumed;
+      }
     } else {
       items = { min: Infinity, max: 0, assumed: false };
       for (const e of inEdges) {
@@ -359,6 +431,8 @@ function estimateInternal(
       if (sub.kind === "flag") {
         addFlag(sub.flag);
         note = note ? `${note}; ${sub.note}` : sub.note;
+      } else if (sub.kind === "notAwaited") {
+        note = note ? `${note}; sub-workflow not awaited` : "sub-workflow not awaited";
       } else if (sub.kind === "ok") {
         const childPath = sub.internal.path[metric.id];
         const child = sub.internal.result[metric.id];
@@ -367,15 +441,18 @@ function estimateInternal(
           subMin = each ? mul(childPath.min, items.min) : childPath.min;
           subMax = each ? mul(childPath.max, items.max) : childPath.max;
         }
-        if (child?.incomplete) incomplete = true;
+        if (child?.incomplete && reachable.has(n)) incomplete = true;
+      }
+      if (!reachable.has(n)) {
+        note = note ? `${note}; not connected to a trigger` : "not connected to a trigger";
       }
 
-      if (ev.excluded) incomplete = true;
+      if (ev.excluded && reachable.has(n)) incomplete = true;
       const ownMin = ev.excluded ? 0 : ev.min;
       const ownMax = ev.excluded ? 0 : ev.max;
       const value = { min: ownMin + subMin, max: ownMax + subMax };
       const total = { min: mul(value.min, r.min), max: mul(value.max, r.max) };
-      if (flags.some((f) => UNKNOWN_FLAGS.includes(f))) unknownNodes.push(n);
+      if (reachable.has(n) && flags.some((f) => UNKNOWN_FLAGS.includes(f))) unknownNodes.push(n);
 
       const nr: NodeResult = {
         ...ev,
@@ -451,9 +528,22 @@ function estimateInternal(
       }
     }
 
-    const roots = graph.roots.filter((r) => !subs.has(r));
-    const rootMax = best(roots, rMax);
-    const rootMin = best(roots, rMin);
+    // Triggers are alternatives: max = longest trigger chain, min = shortest one.
+    // Without a trigger every root is a parallel start (max over roots for both).
+    const lowest = (targets: string[], R: Map<string, number>): { val: number; name?: string } => {
+      let val = 0;
+      let name: string | undefined;
+      for (const t of targets) {
+        const v = R.get(t) ?? 0;
+        if (name === undefined || v < val) {
+          val = v;
+          name = t;
+        }
+      }
+      return name === undefined ? { val: 0 } : { val, name };
+    };
+    const rootMax = best(hasTriggers ? triggers : roots, rMax);
+    const rootMin = hasTriggers ? lowest(triggers, rMin) : best(roots, rMin);
     const walk = (start: string | undefined, next: Map<string, string[]>): string[] => {
       const seen = new Set<string>();
       const outPath: string[] = [];
