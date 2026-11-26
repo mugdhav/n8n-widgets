@@ -2,7 +2,7 @@
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["**/node_modules/**", "**/dist/**", "**/.output/**", "**/.wxt/**", "fixtures/**"] },
+  { ignores: [".claude/**", "**/node_modules/**", "**/dist/**", "**/.output/**", "**/.wxt/**", "fixtures/**"] },
   ...tseslint.configs.recommended,
   {
     rules: {
