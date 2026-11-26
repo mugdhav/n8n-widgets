@@ -4,7 +4,7 @@ Last updated: 2026-11-26
 
 ## Current
 - Wave: 1
-- In progress: W3-D (options + storage), W4-D (template docs)
+- In progress: W3-C1 (panel edit wiring), W5-prep (Playwright harness). Next: GATE-1 (owner logs in once in the Playwright browser)
 - Blocked: –
 - Paused for usage limit: no (resumed 23:35 after reset)
 
