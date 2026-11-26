@@ -120,7 +120,8 @@ All values were taken from the official pages on the date shown.
 | `host:pro.ip-api.com` | planBased | Pro: €13.3/month paid for 12 months, unlimited requests | 2026-11-26 | https://members.ip-api.com/ |
 | `gmail:send` | planBased | Included in Google account / Workspace; 500 emails/day | 2026-11-26 | https://support.google.com/mail/answer/22839 |
 | `smtp:send` | planBased | Depends on the user's SMTP provider | 2026-11-26 | https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.sendemail/ |
-| `n8n:formTrigger`, `n8n:form`, `n8n:dataTable`, `n8n:set`, `n8n:if`, `n8n:merge`, `n8n:wait`, `n8n:respondToWebhook` | free | Built-in; n8n bills per execution, not per step | 2026-11-26 | https://n8n.io/pricing |
+| `n8n:formTrigger`, `n8n:form`, `n8n:dataTable`, `n8n:set`, `n8n:if`, `n8n:merge`, `n8n:wait`, `n8n:respondToWebhook`, `n8n:switch`, `n8n:code`, `n8n:noOp`, `n8n:stickyNote` | free | Built-in; n8n bills per execution, not per step | 2026-11-26 | https://n8n.io/pricing |
+| `n8n:trigger` (every trigger type), `n8n:executeWorkflow`, `n8n:splitInBatches`, `n8n:limit`, `n8n:aggregate`, `n8n:filter`, `n8n:sort`, `n8n:removeDuplicates`, `n8n:splitOut`, `n8n:summarize`, `n8n:dateTime`, `n8n:crypto`, `n8n:html`, `n8n:xml`, `n8n:markdown`, `n8n:compareDatasets`, `n8n:renameKeys`, `n8n:itemLists`, `n8n:stopAndError`, `n8n:executionData`, `n8n:convertToFile`, `n8n:extractFromFile`, `n8n:compression`, `n8n:readWriteFile`, `n8n:debugHelper`, `n8n:jwt`, `n8n:totp`, `n8n:executeCommand`, `n8n:function`, `n8n:functionItem`, `n8n:htmlExtract` | free | Built-in; n8n bills per execution, not per step | 2026-11-27 | https://n8n.io/pricing |
 | `n8n-cloud:starter`, `n8n-cloud:pro`, `n8n-cloud:business` | planBased | See `cloudPlans` | 2026-11-26 | https://n8n.io/pricing |
 
 ### n8n Cloud plans (`cloudPlans`)

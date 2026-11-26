@@ -30,8 +30,9 @@ Pass `opts.hasPrice` to pick the first HTTP host candidate that has a price.
 | `@n8n/n8n-nodes-langchain.mcpClientTool`, `mcpClient` | mcp | `mcp:<endpoint host>` | `endpointUrl` (v1.1+) or `sseEndpoint` (v1). The user sets the per-call price. |
 | `n8n-nodes-base.gmail`, `gmailTool` | email | `gmail:send` | Only for message send / reply / sendAndWait and thread reply. Defaults are message / send, because n8n leaves defaults out of the JSON. Other operations get no key. |
 | `n8n-nodes-base.emailSend`, `emailSendTool` | email | `smtp:send` | send and sendAndWait. |
-| `n8n-nodes-base.` formTrigger, form, dataTable, set, if, merge, wait, respondToWebhook, switch, code, noOp, stickyNote | builtin | `n8n:<short>` | e.g. `n8n:set`. |
-| anything else | unknown | none | `unknown-type`. |
+| Any trigger: a type ending in `Trigger` (case-insensitive, any package: `manualTrigger`, `scheduleTrigger`, `formTrigger`, `executeWorkflowTrigger`, `errorTrigger`, `n8nTrigger`, `gmailTrigger`, `chatTrigger`, ...), plus `n8n-nodes-base.webhook` and the legacy `start`, `cron`, `interval` | builtin | `n8n:trigger` | Checked first. Polling app triggers count too: n8n bills per execution, not per poll. `isTriggerType(type)` exposes the test. |
+| `n8n-nodes-base.` form, dataTable, set, if, merge, wait, respondToWebhook, switch, code, noOp, stickyNote, executeWorkflow, splitInBatches, limit, aggregate, filter, sort, removeDuplicates, splitOut, summarize, dateTime, crypto, html, xml, markdown, compareDatasets, renameKeys, itemLists, stopAndError, executionData, convertToFile, extractFromFile, compression, readWriteFile, debugHelper, jwt, totp, executeCommand, function, functionItem, htmlExtract | builtin | `n8n:<short>` | e.g. `n8n:set`. Core nodes with no external call (`BUILTIN_SHORT_NAMES`). A test checks each key has a `free` entry in `packages/pricing/src/seed.json`. |
+| anything else (app nodes we do not price, e.g. Slack, Google Sheets; community nodes) | unknown | none | `unknown-type`. |
 
 An expression in a parameter that matters, such as the model or the URL host, adds
 `expression-unresolved` and gives no key.
