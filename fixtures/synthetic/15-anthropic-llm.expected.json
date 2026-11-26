@@ -1,0 +1,34 @@
+{
+  "fixture": "15-anthropic-llm.json",
+  "profile": "../test-profile.json",
+  "prices": "../test-prices.json",
+  "options": {
+    "assumedItems": 1
+  },
+  "time": {
+    "min": 500,
+    "max": 30000,
+    "criticalPath": [
+      "Manual Trigger",
+      "Draft Reply"
+    ],
+    "minPath": [
+      "Manual Trigger",
+      "Draft Reply"
+    ],
+    "unknownNodes": [],
+    "incomplete": false
+  },
+  "cost": {
+    "min": 0.000516,
+    "max": 0.015501,
+    "unknownNodes": [],
+    "incomplete": false,
+    "flags": {
+      "Draft Reply": [
+        "approximate"
+      ]
+    }
+  },
+  "_calc": "Time: chainLlm 500/30000; Anthropic Chat Model is a sub-node. Cost: price key anthropic:claude-sonnet-5-5 (credential anthropicApi + model value), in $3/MTok, out $15/MTok. Static text 665 chars -> ceil(665/4) = ceil(166.25) = 167 tokens. Input = 167 x 3e-6 = 0.000501. min = 0.000501 + 1 x 15e-6 = $0.000516. max = 0.000501 + maxTokensToSample 1000 x 15e-6 = 0.000501 + 0.015 = $0.015501."
+}

@@ -1,0 +1,72 @@
+{
+  "fixture": "20409-timed-quiz.json",
+  "profile": "../test-profile.json",
+  "prices": "../test-prices.json",
+  "options": {
+    "assumedItems": 1
+  },
+  "time": {
+    "min": 800,
+    "max": null,
+    "criticalPath": [
+      "Entry Form1",
+      "Prepare Entry",
+      "Get Results",
+      "Get Codes",
+      "Get Hour Codes",
+      "Check Request",
+      "Send Code?",
+      "Send Code Email",
+      "Log Code",
+      "Code Form",
+      "Get Codes Fresh",
+      "Get Results Fresh",
+      "Verify Code",
+      "Code OK?",
+      "Start Participant",
+      "Get Questions1",
+      "Pick Questions1",
+      "Quiz Form1",
+      "Score Answers1",
+      "Save Result1",
+      "Page Waiting?",
+      "Result Form1"
+    ],
+    "minPath": [
+      "Entry Form1",
+      "Prepare Entry",
+      "Get Results",
+      "Get Codes",
+      "Get Hour Codes",
+      "Check Request",
+      "Send Code?",
+      "Rejected?",
+      "Error Page"
+    ],
+    "unknownNodes": [
+      "Quiz Form1"
+    ],
+    "incomplete": false,
+    "flags": {
+      "Code Form": [
+        "human-in-the-loop"
+      ],
+      "Quiz Form1": [
+        "human-in-the-loop",
+        "expression-unresolved"
+      ]
+    }
+  },
+  "cost": {
+    "min": 0,
+    "max": 0,
+    "unknownNodes": [],
+    "incomplete": false,
+    "flags": {
+      "Send Code Email": [
+        "plan-based"
+      ]
+    }
+  },
+  "_calc": "Sticky notes ignored. Defaults 100/1000 for code, dataTable, if, emailSend, form completion pages (Error Page, Result Form1). Triggers 0. HITL: Code Form (n8n-nodes-base.form, page operation) = 0/null. Quiz Form1 (wait, resume form, limitWaitTime true but resumeAmount is an expression) = 0/null, flagged expression-unresolved and listed. Back-edge Retry Notice -> Code Form (a retry cycle without a Loop node) is removed; the cycle body counts once. Send Code Email has onError continueErrorOutput: output 0 success / output 1 error are EXCLUSIVE branches (like IF). An unconnected IF output is a 0/0 branch. Suffix values bottom-up: Result Form1 100/1000. Page Waiting? 100+min(100,0)=100 / 1000+max(1000,0)=2000. Save Result1 200/3000. Score Answers1 300/4000. Quiz Form1 0+300 / null. Pick Questions1 400/null, Get Questions1 500/null, Start Participant 600/null. Retry Notice 100/1000 (leaf after back-edge removal). Error Page 100/1000. Verify Error 200/2000. Can Retry? 100+min(100,200)=200 / 1000+max(1000,2000)=3000. Code OK? 100+min(600,200)=300 / null. Update Code Row 100/1000. Has Code Row? 100+min(100,0)=100 / 1000+max(1000,0)=2000. Verify Code fans out (same output) to Has Code Row? and Code OK? in PARALLEL: 100+max(100,300)=400 / null. Get Results Fresh 500/null. Get Codes Fresh 600/null. Code Form 0+600=600 / null. Log Code 700/null. Send Failed 100+Error Page 100 = 200/2000. Send Code Email 100+min(700,200)=300 / null. Rejected? 100+min(Error Page 100, Code Form 600)=200 / null. Send Code? 100+min(300,200)=300 / null. Check Request 400, Get Hour Codes 500, Get Codes 600, Get Results 700, Prepare Entry 800, Entry Form1 0 -> 800/null. Second root Run Once To Create Tables 0 -> Create quiz_codes -> Create quiz_results = 200/2000. Roots combine as max -> min max(800,200)=800, max null (Infinity). criticalPath ties on null: lowest output index wins (Send Code? out0, Send Code Email out0), and at the Verify Code fan-out the null branch (Code OK?) beats 2000. Cost: only Send Code Email (emailSend, smtp credential) is priced, planBased -> 0 and flagged. All other nodes free. min $0, max $0."
+}

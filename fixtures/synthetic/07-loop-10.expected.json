@@ -1,0 +1,35 @@
+{
+  "fixture": "07-loop-10.json",
+  "profile": "../test-profile.json",
+  "prices": "../test-prices.json",
+  "options": {
+    "assumedItems": 1
+  },
+  "time": {
+    "min": 4200,
+    "max": 32000,
+    "criticalPath": [
+      "Manual Trigger",
+      "Loop Over Items",
+      "Check IP",
+      "Keep Fields",
+      "Done Summary"
+    ],
+    "minPath": [
+      "Manual Trigger",
+      "Loop Over Items",
+      "Check IP",
+      "Keep Fields",
+      "Done Summary"
+    ],
+    "unknownNodes": [],
+    "incomplete": false
+  },
+  "cost": {
+    "min": 0.01,
+    "max": 0.01,
+    "unknownNodes": [],
+    "incomplete": false
+  },
+  "_calc": "Items: pinData on Manual Trigger = 10 items. Loop Over Items batchSize 1 -> iterations = ceil(10/1) = 10. Body (output 1 \"loop\") = Check IP HTTP min 300 / max timeout 2000 x 1 = 2000, plus Keep Fields 100/1000 = 400/3000 per iteration, x10 = 4000/30000. Back-edge Keep Fields -> Loop Over Items is not walked again. Loop node itself counted once 100/1000. Done branch (output 0) runs after the loop: Done Summary 100/1000. Total = 0 + 100 + 4000 + 100 = 4200 min; 0 + 1000 + 30000 + 1000 = 32000 max. Cost: Check IP host ipqualityscore.com $0.001 per call x 1 item per batch x 10 iterations = $0.01 for both min and max (no retries)."
+}

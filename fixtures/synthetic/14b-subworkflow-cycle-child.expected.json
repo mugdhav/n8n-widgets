@@ -1,0 +1,42 @@
+{
+  "fixture": "14b-subworkflow-cycle-child.json",
+  "profile": "../test-profile.json",
+  "prices": "../test-prices.json",
+  "options": {
+    "assumedItems": 1,
+    "subworkflows": {
+      "fixture-14a": "14-subworkflow-cycle.json",
+      "fixture-14b": "14b-subworkflow-cycle-child.json"
+    }
+  },
+  "time": {
+    "min": 400,
+    "max": 4000,
+    "criticalPath": [
+      "When Executed by Another Workflow",
+      "Call A",
+      "Finish B"
+    ],
+    "minPath": [
+      "When Executed by Another Workflow",
+      "Call A",
+      "Finish B"
+    ],
+    "unknownNodes": [
+      "Call A"
+    ],
+    "incomplete": false,
+    "flags": {
+      "Call A": [
+        "cycle"
+      ]
+    }
+  },
+  "cost": {
+    "min": 0,
+    "max": 0,
+    "unknownNodes": [],
+    "incomplete": false
+  },
+  "_calc": "Estimating B (stack [B]). Call A resolves A (stack [B, A]); in A, Call B targets B (on stack) -> cycle: own floor 100/1000. A = 0 + 100/1000 + Finish A 100/1000 = 200/2000. Call A = 100/1000 + 200/2000 = 300/3000. B = 0 + 300/3000 + Finish B 100/1000 = 400/4000. Cycle lifted onto Call A."
+}

@@ -1,0 +1,40 @@
+{
+  "fixture": "09-expression-wait.json",
+  "profile": "../test-profile.json",
+  "prices": "../test-prices.json",
+  "options": {
+    "assumedItems": 1
+  },
+  "time": {
+    "min": 300,
+    "max": 3000,
+    "criticalPath": [
+      "Manual Trigger",
+      "Set Delay",
+      "Dynamic Wait",
+      "After Wait"
+    ],
+    "minPath": [
+      "Manual Trigger",
+      "Set Delay",
+      "Dynamic Wait",
+      "After Wait"
+    ],
+    "unknownNodes": [
+      "Dynamic Wait"
+    ],
+    "incomplete": false,
+    "flags": {
+      "Dynamic Wait": [
+        "expression-unresolved"
+      ]
+    }
+  },
+  "cost": {
+    "min": 0,
+    "max": 0,
+    "unknownNodes": [],
+    "incomplete": false
+  },
+  "_calc": "Dynamic Wait amount \"={{ $json.delay }}\" cannot be resolved statically -> expressionFallbackFloor 100/1000, flagged expression-unresolved, listed. Total = 0 + Set Delay 100/1000 + 100/1000 + After Wait 100/1000 = 300/3000. Cost $0 (wait is free)."
+}

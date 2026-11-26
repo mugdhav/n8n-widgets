@@ -1,0 +1,70 @@
+{
+  "_comment": "TEST floor table (time, milliseconds). Used only by fixture tests so expected values never depend on the shipped seed floors. Author: Mugdha Vairagade. See fixtures/README.md for the semantics.",
+  "version": 1,
+  "unit": "ms",
+  "settings": {
+    "unknownTypeFloor": { "rule": "fixed", "minMs": 100, "maxMs": 1000 },
+    "expressionFallbackFloor": { "rule": "fixed", "minMs": 100, "maxMs": 1000 },
+    "httpDefaultTimeoutMs": 10000,
+    "retryDefaults": { "maxTries": 3, "waitBetweenTries": 1000 },
+    "assumedItems": 1,
+    "ignoredTypes": ["n8n-nodes-base.stickyNote"]
+  },
+  "entries": {
+    "n8n-nodes-base.manualTrigger": { "rule": "fixed", "minMs": 0, "maxMs": 0, "source": "default" },
+    "n8n-nodes-base.formTrigger": { "rule": "fixed", "minMs": 0, "maxMs": 0, "source": "default" },
+    "n8n-nodes-base.webhook": { "rule": "fixed", "minMs": 0, "maxMs": 0, "source": "default" },
+    "n8n-nodes-base.executeWorkflowTrigger": { "rule": "fixed", "minMs": 0, "maxMs": 0, "source": "default" },
+    "n8n-nodes-base.gmailTrigger": { "rule": "fixed", "minMs": 0, "maxMs": 0, "source": "default" },
+
+    "n8n-nodes-base.set": { "rule": "fixed", "minMs": 100, "maxMs": 1000, "source": "default" },
+    "n8n-nodes-base.code": { "rule": "fixed", "minMs": 100, "maxMs": 1000, "source": "default" },
+    "n8n-nodes-base.if": { "rule": "fixed", "minMs": 100, "maxMs": 1000, "source": "default" },
+    "n8n-nodes-base.switch": { "rule": "fixed", "minMs": 100, "maxMs": 1000, "source": "default" },
+    "n8n-nodes-base.merge": { "rule": "fixed", "minMs": 100, "maxMs": 1000, "source": "default" },
+    "n8n-nodes-base.noOp": { "rule": "fixed", "minMs": 100, "maxMs": 1000, "source": "default" },
+    "n8n-nodes-base.splitInBatches": { "rule": "fixed", "minMs": 100, "maxMs": 1000, "source": "default" },
+    "n8n-nodes-base.limit": { "rule": "fixed", "minMs": 100, "maxMs": 1000, "source": "default" },
+    "n8n-nodes-base.aggregate": { "rule": "fixed", "minMs": 100, "maxMs": 1000, "source": "default" },
+    "n8n-nodes-base.respondToWebhook": { "rule": "fixed", "minMs": 100, "maxMs": 1000, "source": "default" },
+    "n8n-nodes-base.dataTable": { "rule": "fixed", "minMs": 100, "maxMs": 1000, "source": "default" },
+    "n8n-nodes-base.emailSend": { "rule": "fixed", "minMs": 100, "maxMs": 1000, "source": "default" },
+    "n8n-nodes-base.gmail": { "rule": "fixed", "minMs": 100, "maxMs": 1000, "source": "default" },
+    "n8n-nodes-base.executeWorkflow": {
+      "rule": "fixed", "minMs": 100, "maxMs": 1000, "source": "default",
+      "note": "Own floor PLUS the resolved child workflow estimate. Unresolved target: own floor only, flag subworkflow-unresolved. Cycle: own floor only, flag cycle."
+    },
+    "n8n-nodes-base.form": {
+      "rule": "fixed", "minMs": 100, "maxMs": 1000, "source": "default",
+      "humanInTheLoop": { "whenOperationNot": ["completion"], "minMs": 0, "maxMs": null },
+      "note": "operation 'completion' (an end page) is a normal fixed node. Any other operation (a form page, the default) waits for a person: min 0, max null (= Infinity)."
+    },
+    "n8n-nodes-base.wait": {
+      "rule": "fromParam", "source": "default",
+      "param": { "resume": "resume", "amount": "amount", "unit": "unit" },
+      "typeVersionDefaults": { "1": { "resume": "timeInterval", "amount": 1, "unit": "hours" }, "1.1": { "resume": "timeInterval", "amount": 5, "unit": "seconds" }, "1.2": { "resume": "timeInterval", "amount": 5, "unit": "seconds" } },
+      "unitMs": { "seconds": 1000, "minutes": 60000, "hours": 3600000, "days": 86400000 },
+      "timeInterval": "min = max = amount x unit (exact, no extra overhead)",
+      "humanInTheLoop": {
+        "whenResume": ["webhook", "form"],
+        "minMs": 0,
+        "maxMs": null,
+        "limitWaitTime": "if limitWaitTime is true, limitType is afterTimeInterval and resumeAmount/resumeUnit are literal, max = resumeAmount x resumeUnit; if they are expressions, max stays null and the node is flagged expression-unresolved"
+      },
+      "expression": "amount or unit is a {{ }} expression: use settings.expressionFallbackFloor (100/1000), flag expression-unresolved, list in unknownNodes"
+    },
+    "n8n-nodes-base.httpRequest": {
+      "rule": "fromParam", "source": "default",
+      "minMs": 300,
+      "maxFormula": "timeout x maxTries + waitBetweenTries x (maxTries - 1)",
+      "timeoutParam": "options.timeout (default settings.httpDefaultTimeoutMs = 10000 when absent)",
+      "retries": "node-level retryOnFail/maxTries/waitBetweenTries. retryOnFail false or absent: maxTries = 1. retryOnFail true and a field absent: settings.retryDefaults. Retries raise only max."
+    },
+    "@n8n/n8n-nodes-langchain.agent": { "rule": "fixed", "minMs": 500, "maxMs": 30000, "source": "default" },
+    "@n8n/n8n-nodes-langchain.chainLlm": { "rule": "fixed", "minMs": 500, "maxMs": 30000, "source": "default" },
+
+    "@n8n/n8n-nodes-langchain.lmChatOpenAi": { "rule": "subNode", "note": "attached via ai_languageModel; part of its parent, adds 0 ms, never a step" },
+    "@n8n/n8n-nodes-langchain.lmChatAnthropic": { "rule": "subNode", "note": "attached via ai_languageModel; part of its parent, adds 0 ms, never a step" },
+    "@n8n/n8n-nodes-langchain.mcpClientTool": { "rule": "subNode", "note": "attached via ai_tool; part of its parent, adds 0 ms, never a step" }
+  }
+}

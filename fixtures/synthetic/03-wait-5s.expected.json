@@ -1,0 +1,31 @@
+{
+  "fixture": "03-wait-5s.json",
+  "profile": "../test-profile.json",
+  "prices": "../test-prices.json",
+  "options": {
+    "assumedItems": 1
+  },
+  "time": {
+    "min": 5100,
+    "max": 6000,
+    "criticalPath": [
+      "Manual Trigger",
+      "Wait 5s",
+      "Done"
+    ],
+    "minPath": [
+      "Manual Trigger",
+      "Wait 5s",
+      "Done"
+    ],
+    "unknownNodes": [],
+    "incomplete": false
+  },
+  "cost": {
+    "min": 0,
+    "max": 0,
+    "unknownNodes": [],
+    "incomplete": false
+  },
+  "_calc": "Wait 5s: resume timeInterval, amount 5, unit seconds = exact 5000/5000. Total = 0 + 5000 + Done 100/1000 = min 5100, max 6000."
+}

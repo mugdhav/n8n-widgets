@@ -1,0 +1,56 @@
+{
+  "_comment": "TEST price table (cost, USD). Round, made-up numbers used only by fixture tests. These are NOT real provider prices; real prices live in packages/pricing. Author: Mugdha Vairagade. See fixtures/README.md.",
+  "version": 1,
+  "currency": "USD",
+  "asOf": "2026-11-26",
+  "settings": {
+    "charsPerToken": 4,
+    "minOutputTokens": 1,
+    "defaultMaxOutputTokens": 4096,
+    "maxOutputTokensParam": {
+      "@n8n/n8n-nodes-langchain.lmChatOpenAi": "options.maxTokens",
+      "@n8n/n8n-nodes-langchain.lmChatAnthropic": "options.maxTokensToSample"
+    },
+    "staticTextParams": ["text", "options.systemMessage"],
+    "cloudPlan": null
+  },
+  "entries": {
+    "openai:gpt-4o-mini": { "provider": "openai", "rule": "perToken", "unit": "token", "inputPerMTok": 1, "outputPerMTok": 2, "source": "test", "asOf": "2026-11-26" },
+    "anthropic:claude-sonnet-5-5": { "provider": "anthropic", "rule": "perToken", "unit": "token", "inputPerMTok": 3, "outputPerMTok": 15, "source": "test", "asOf": "2026-11-26" },
+
+    "host:ipqualityscore.com": { "provider": "ipqualityscore", "rule": "perCall", "unit": "call", "perCall": 0.001, "source": "test", "asOf": "2026-11-26" },
+    "host:ip-api.com": { "provider": "ip-api", "rule": "planBased", "unit": "call", "source": "test", "asOf": "2026-11-26" },
+
+    "n8n-nodes-base.gmail": { "provider": "google", "rule": "planBased", "unit": "call", "source": "test", "asOf": "2026-11-26" },
+    "n8n-nodes-base.gmailTrigger": { "provider": "google", "rule": "planBased", "unit": "poll", "source": "test", "asOf": "2026-11-26" },
+    "n8n-nodes-base.emailSend": { "provider": "smtp", "rule": "planBased", "unit": "email", "source": "test", "asOf": "2026-11-26" }
+  },
+  "free": {
+    "_comment": "n8n built-in nodes with no per-call cost: contribute exactly $0, are NOT unknown and NOT plan-based.",
+    "types": [
+      "n8n-nodes-base.manualTrigger",
+      "n8n-nodes-base.formTrigger",
+      "n8n-nodes-base.webhook",
+      "n8n-nodes-base.executeWorkflowTrigger",
+      "n8n-nodes-base.set",
+      "n8n-nodes-base.code",
+      "n8n-nodes-base.if",
+      "n8n-nodes-base.switch",
+      "n8n-nodes-base.merge",
+      "n8n-nodes-base.noOp",
+      "n8n-nodes-base.splitInBatches",
+      "n8n-nodes-base.limit",
+      "n8n-nodes-base.aggregate",
+      "n8n-nodes-base.respondToWebhook",
+      "n8n-nodes-base.dataTable",
+      "n8n-nodes-base.wait",
+      "n8n-nodes-base.form",
+      "n8n-nodes-base.executeWorkflow",
+      "n8n-nodes-base.stickyNote"
+    ]
+  },
+  "mcp": {
+    "_comment": "MCP tool calls are priced only from a user-set per-call price keyed 'mcp:<endpoint host>'. None is set here, so every MCP tool is unknown-price (excluded, incomplete).",
+    "userPrices": {}
+  }
+}
