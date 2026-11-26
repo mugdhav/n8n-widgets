@@ -7,3 +7,4 @@ loop/usage.json
 *.log
 .env*
 .claude/settings.local.json
+.claude/worktrees/
