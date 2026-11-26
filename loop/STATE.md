@@ -4,7 +4,7 @@ Last updated: 2026-11-26
 
 ## Current
 - Wave: 1
-- In progress: W2-G, W3-D (options + storage), W4-D (template docs)
+- In progress: W3-D (options + storage), W4-D (template docs)
 - Blocked: –
 - Paused for usage limit: no (resumed 23:35 after reset)
 
@@ -42,3 +42,4 @@ Last updated: 2026-11-26
 - 2026-11-27: W2-F1 merged: manual-only chains dropped, cycle/unresolved flags lifted to the caller, continueErrorOutput treated as exclusive outputs, NodeEvaluation.incomplete. Fixture 14/14b skips pending W2-F4.
 - 2026-11-27: W2-F3 merged (fixture corrections). Re-enabled all skipped fixture cases; only 16-mcp-tool waits on W2-G.
 - 2026-11-27: W2-F4: playground uses the real time + cost metrics (detectProvider + bundled pricing). Not yet viewed in a browser (W5 Playwright).
+- 2026-11-27: W2-G merged: time shown in seconds; USD with conversion marker (ECB EUR/USD 1.0975, rate dated 2026-11-26); agent with an unpriced tool is incomplete. No fixture skips remain.
