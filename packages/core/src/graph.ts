@@ -24,6 +24,7 @@ export const NODE_TYPES = {
   stickyNote: "n8n-nodes-base.stickyNote",
   merge: "n8n-nodes-base.merge",
   executeWorkflowTrigger: "n8n-nodes-base.executeWorkflowTrigger",
+  manualTrigger: "n8n-nodes-base.manualTrigger",
 } as const;
 
 /**
@@ -35,7 +36,7 @@ export const NODE_TYPES = {
 export const TRIGGER_TYPES: readonly string[] = [
   "n8n-nodes-base.webhook",
   "n8n-nodes-base.formTrigger",
-  "n8n-nodes-base.manualTrigger",
+  NODE_TYPES.manualTrigger,
   "n8n-nodes-base.scheduleTrigger",
   NODE_TYPES.executeWorkflowTrigger,
   "@n8n/n8n-nodes-langchain.chatTrigger",
