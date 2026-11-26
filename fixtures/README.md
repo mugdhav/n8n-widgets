@@ -51,14 +51,18 @@ Expected values must not move when someone edits the shipped seed floors or real
 
 ## Engine semantics the expected values assume
 
-These are the decisions the hand calculations follow. The engine (W1-A, W2-A, W2-B) should match them, or the expected files should change together with the engine.
+These are the decisions the hand calculations follow. The engine (W1-A, W2-A, W2-B, W2-F1) should match them, or the expected files should change together with the engine.
 
 ### Graph
 
 1. **Steps** are nodes joined by `main` connections, keyed by node NAME, as n8n exports them.
 2. **Sticky notes** (`n8n-nodes-base.stickyNote`) are ignored. They are not roots and not steps.
 3. **Sub-nodes**: any node that is the SOURCE of an `ai_*` connection (`ai_languageModel`, `ai_tool`, `ai_memory`, ...) is part of its target (the parent). It is never a step, never a root, adds 0 ms, and is never on a path. In the time metric it is not looked up, so it is never time-unknown.
-4. **Roots** are nodes with no incoming `main` edge (after steps 2 and 3). When there are several roots (for example a manual setup trigger next to the real trigger), they combine like a parallel fan-out: `min = max(root mins)`, `max = max(root maxes)`. Ties go to the first root in `nodes[]` order.
+4. **Roots** are nodes with no incoming `main` edge (after steps 2 and 3). A root is a **trigger** if its type ends with `Trigger` or is a known trigger type (webhook, formTrigger, manualTrigger, ...; see `packages/core/README.md`). n8n runs one trigger per execution, so:
+   - **Trigger roots are alternative starts**: `min` = the shortest trigger chain (min over triggers of their min), `max` = the longest (max over triggers of their max). `minPath` starts at the trigger that gave `min`, `criticalPath` at the one that gave `max`. Ties go to the first trigger in `nodes[]` order.
+   - **Manual-only chains**: if any non-manual trigger exists, `manualTrigger` roots are ignored for totals too (note `manual-only chain`). Template 20409's "Run Once To Create Tables" setup chain is the example. Fixture 14's Manual Trigger next to its Execute Workflow Trigger is ignored the same way.
+   - **Stray roots**: a non-trigger root, when at least one trigger exists, is ignored for totals (note `not connected to a trigger`), with everything only it feeds. Ignored nodes still appear in `perNode`, but not in the totals, item counts, `unknownNodes` or `incomplete`.
+   - **No trigger at all**: every root is a parallel start, like a fan-out: `min = max(root mins)`, `max = max(root maxes)`.
 5. **Back-edges** (found by DFS from the roots) are removed. For a Loop Over Items node the back-edge closes the loop body. For any other cycle (for example the retry path in template 20409) the cycle body counts **once**. No extra flag is set.
 6. **Reference algorithm** (suffix values, bottom-up on the DAG). For each node: `value = own × runs + combine(outputs)`.
    - Within ONE output index, several targets run in **parallel**: take the max for both min and max.
@@ -98,8 +102,8 @@ These are the decisions the hand calculations follow. The engine (W1-A, W2-A, W2
 - HTTP `timeout` is `options.timeout`. When it is absent, use 10000 (a TEST assumption).
 - HTTP retries are node-level fields (`retryOnFail`, `maxTries`, `waitBetweenTries`), not parameters. Without `retryOnFail: true`, maxTries is 1. With it, missing fields default to 3 and 1000 ms. Retries raise only the max.
 - A human-in-the-loop wait with `limitWaitTime: true` and a literal `resumeAmount` and `resumeUnit` gets max = that limit. If the limit is an expression (template 20409's Quiz Form1), max stays null and the node is also flagged `expression-unresolved` and listed.
-- Execute Workflow with an unresolved target: own floor only, flag `subworkflow-unresolved`, listed.
-- Execute Workflow whose target is already on the call stack: own floor only (no recursion), flag `cycle`. The flag and the `unknownNodes` entry go on the calling node **in the top-level workflow** (fixture 14: `Call B`).
+- Execute Workflow with an unresolved target: own floor only, flag `subworkflow-unresolved`, listed (fixture 13 `withoutResolver`: `Run Child`). This holds for every metric, so cost lists it too.
+- Execute Workflow whose target is already on the call stack: own floor only (no recursion), flag `cycle`. For both `cycle` and `subworkflow-unresolved`, the flag and the `unknownNodes` entry go on the calling Execute Workflow node **in the top-level workflow** (fixture 14: `Call B`; fixture 14b: `Call A`).
 - Time is `incomplete` only if a node is excluded. No current time rule excludes a node, so every time fixture has `incomplete: false`.
 
 ## Cost rules (test-prices.json)
@@ -116,7 +120,8 @@ These are the decisions the hand calculations follow. The engine (W1-A, W2-A, W2
   - `perCall`: `min = perCall × items`, `max = perCall × items × maxTries`.
   - Unknown host: excluded, flags `unknown-host` and `unknown-price`, listed, `incomplete: true`.
 - **Plan-based** (Gmail, Gmail Trigger, Send Email/SMTP, ip-api.com): adds 0 to the number, flag `plan-based`, not unknown, not incomplete. The UI must show "plan-based", never "$0".
-- **MCP tools**: priced only from a user-set `mcp:<host>` per-call price. None is set in the test table, so they are excluded, flagged `unknown-price`, listed, and `incomplete: true`.
+- **MCP tools**: priced only from a user-set `mcp:<host>` per-call price. None is set in the test table. An MCP Client Tool is a sub-node, so its parent carries the gap: the AI Agent gets `unknown-price`, is listed in cost `unknownNodes`, and cost is `incomplete: true`. The agent is **not excluded**: its LLM cost still counts, and the MCP calls add $0 (fixture 16).
+- **Incomplete without excluding**: a metric may mark a node incomplete without excluding it, as for the MCP tool above. The node keeps its value and is listed, and the result is `incomplete: true`.
 - **Unknown node type**: excluded, `unknown-price`, listed, `incomplete: true`.
 - **Disabled** nodes cost 0 and are flagged `disabled`, even when their type is priced or plan-based.
 - **Branches and loops** use the same combine rules as time (parallel = max, exclusive = min/max, loop body × iterations).

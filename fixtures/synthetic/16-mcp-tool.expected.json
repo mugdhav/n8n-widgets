@@ -23,17 +23,15 @@
     "min": 0.000059,
     "max": 0.001057,
     "unknownNodes": [
-      "MCP Client"
+      "Research Agent"
     ],
     "incomplete": true,
     "flags": {
       "Research Agent": [
-        "approximate"
-      ],
-      "MCP Client": [
+        "approximate",
         "unknown-price"
       ]
     }
   },
-  "_calc": "Time: agent 500/30000; OpenAI Chat Model (ai_languageModel) and MCP Client (ai_tool) are sub-nodes and add 0 ms; neither is a step nor time-unknown. Cost: static text = text 118 chars + options.systemMessage 108 chars = 226 chars -> ceil(226/4) = ceil(56.5) = 57 tokens. One model call assumed. min = 57 x 1e-6 + 1 x 2e-6 = $0.000059. max = 57 x 1e-6 + maxTokens 500 x 2e-6 = 0.000057 + 0.001 = $0.001057. MCP Client: no user-set per-call price (mcp:mcp.example.com) -> unknown-price, excluded, listed, incomplete = true."
+  "_calc": "Time: agent 500/30000; OpenAI Chat Model (ai_languageModel) and MCP Client (ai_tool) are sub-nodes and add 0 ms; neither is a step nor time-unknown. Cost: static text = text 118 chars + options.systemMessage 108 chars = 226 chars -> ceil(226/4) = ceil(56.5) = 57 tokens. One model call assumed. min = 57 x 1e-6 + 1 x 2e-6 = $0.000059. max = 57 x 1e-6 + maxTokens 500 x 2e-6 = 0.000057 + 0.001 = $0.001057. MCP Client (sub-node on ai_tool): no user-set per-call price (mcp:mcp.example.com). Sub-nodes are not evaluated on their own, so the PARENT carries it: Research Agent gets unknown-price, is listed in cost unknownNodes and marks cost incomplete = true, but is NOT excluded (incomplete without excluding): its LLM cost above is still counted, and the MCP calls add $0 to the number."
 }
