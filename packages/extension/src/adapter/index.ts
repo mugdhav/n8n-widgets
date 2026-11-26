@@ -9,6 +9,16 @@
  * - provider detection from node type and credential type/name (never credential values).
  *
  * The rest of the extension consumes only `@n8n-est/core` types (`N8nWorkflow`, `EstimateResult`).
- * Implemented in W2-C / W3-A / W3-B.
+ * Provider detection: W2-C (`providers.ts`). API / live-edit paths: W3-A / W3-B.
  */
-export {};
+export {
+  BUILTIN_SHORT_NAMES,
+  detectProvider,
+  hostCandidates,
+  normaliseAnthropic,
+  normaliseOpenAi,
+  parseHost,
+  type DetectOptions,
+  type ProviderKind,
+  type ProviderMatch,
+} from "./providers";
