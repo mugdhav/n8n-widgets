@@ -1,0 +1,24 @@
+{
+  "name": "@n8n-est/extension",
+  "version": "0.1.0",
+  "private": true,
+  "author": "Mugdha Vairagade",
+  "license": "MIT",
+  "type": "module",
+  "description": "n8n Run Estimator: static time and cost estimate on the n8n canvas.",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "typecheck": "tsc --noEmit",
+    "icons": "node scripts/gen-icons.mjs",
+    "postinstall": "wxt prepare"
+  },
+  "dependencies": {
+    "@n8n-est/core": "workspace:*",
+    "preact": "^10.29.8"
+  },
+  "devDependencies": {
+    "wxt": "~0.21.5"
+  }
+}
