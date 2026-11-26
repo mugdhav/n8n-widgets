@@ -13,12 +13,12 @@
     "min": 400,
     "max": 4000,
     "criticalPath": [
-      "Manual Trigger",
+      "When Executed by Another Workflow",
       "Call B",
       "Finish A"
     ],
     "minPath": [
-      "Manual Trigger",
+      "When Executed by Another Workflow",
       "Call B",
       "Finish A"
     ],
@@ -35,8 +35,15 @@
   "cost": {
     "min": 0,
     "max": 0,
-    "unknownNodes": [],
-    "incomplete": false
+    "unknownNodes": [
+      "Call B"
+    ],
+    "incomplete": false,
+    "flags": {
+      "Call B": [
+        "cycle"
+      ]
+    }
   },
-  "_calc": "Estimating A (stack [A]). Call B resolves B (stack [A, B]). In B, Call A targets A which is on the stack -> cycle: Call A gets its own floor only 100/1000, flag cycle. B = trigger 0 + Call A 100/1000 + Finish B 100/1000 = 200/2000. Call B = own 100/1000 + B 200/2000 = 300/3000. A has two roots (Manual Trigger, When Executed by Another Workflow), both 0 -> Call B -> Finish A, so both give 0 + 300/3000 + 100/1000 = 400/4000; tie -> first root in nodes[] (Manual Trigger). The cycle flag found inside the child is lifted onto the calling node in A (Call B), which is listed in unknownNodes. Not incomplete."
+  "_calc": "Estimating A (stack [A]). Call B resolves B (stack [A, B]). In B, Call A targets A which is on the stack -> cycle: Call A gets its own floor only 100/1000. B = trigger 0 + Call A 100/1000 + Finish B 100/1000 = 200/2000. Call B = own 100/1000 + B 200/2000 = 300/3000. A has two trigger roots (Manual Trigger, When Executed by Another Workflow), both -> Call B -> Finish A. Triggers are alternative starts, and because a non-manual trigger (executeWorkflowTrigger) exists, the Manual Trigger chain is a manual-only chain and is ignored for totals. Only start: When Executed by Another Workflow 0 + 300/3000 + Finish A 100/1000 = 400/4000, so both paths start there. The cycle flag goes on the calling Execute Workflow node in the top-level workflow (Call B), which is listed in unknownNodes. Nothing excluded, so not incomplete. The cycle flag is set by the engine for every metric, so cost also lists the calling node (cost $0/$0, all free, not incomplete)."
 }

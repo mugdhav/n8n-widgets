@@ -36,8 +36,8 @@
         "assumedItems": 1
       },
       "time": {
-        "min": 300,
-        "max": 3000,
+        "min": 200,
+        "max": 2000,
         "criticalPath": [
           "Manual Trigger",
           "Run Child",
@@ -61,10 +61,17 @@
       "cost": {
         "min": 0,
         "max": 0,
-        "unknownNodes": [],
-        "incomplete": false
+        "unknownNodes": [
+          "Run Child"
+        ],
+        "incomplete": false,
+        "flags": {
+          "Run Child": [
+            "subworkflow-unresolved"
+          ]
+        }
       }
     }
   },
-  "_calc": "Child fixture-13b = trigger 0 + Child Wait 2s exact 2000 + Child Result 100/1000 = 2100/3000. Run Child = own 100/1000 + child 2100/3000 = 2200/4000. Total = 0 + 2200/4000 + Use Result 100/1000 = 2300/5000. Paths list parent nodes only. Variant without resolver: Run Child own floor only 100/1000, flagged subworkflow-unresolved, listed -> 300/3000. Cost $0 (all free)."
+  "_calc": "Child fixture-13b = trigger 0 + Child Wait 2s exact 2000 + Child Result 100/1000 = 2100/3000. Run Child = own 100/1000 + child 2100/3000 = 2200/4000. Total = 0 + 2200/4000 + Use Result 100/1000 = 2300/5000. Paths list parent nodes only. Cost $0 (all free). Variant without resolver: Run Child gets its own floor only (100/1000) and the flag subworkflow-unresolved on the calling node, listed in unknownNodes for EVERY metric (the child's time and cost are both unknown). Time = Manual Trigger 0 + Run Child 100/1000 + Use Result 100/1000 = 200/2000. Cost = $0/$0 (all free), unknownNodes [Run Child]. Nothing is excluded, so incomplete stays false for both."
 }
