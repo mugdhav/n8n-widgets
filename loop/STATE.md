@@ -4,7 +4,7 @@ Last updated: 2026-11-26
 
 ## Current
 - Wave: 1
-- In progress: W2-A, W2-B
+- In progress: W2-B
 - Blocked: –
 - Paused for usage limit: no
 
@@ -35,3 +35,4 @@ Last updated: 2026-11-26
 - 2026-11-26: W2-E merged (several triggers = alternative starts; fire-and-forget sub-workflows; Merge append sums items). W2-C merged: detectProvider, which never reads node.credentials. Added free seed entries for switch/code/noOp/stickyNote. 179 tests.
 - Open (W2-C), for GATE-1 / v2: default model missing from JSON → unknown-price; n8n Cloud "Gateway credits" LLM billing is not detected; first attached model wins for agents with fallbacks.
 - 2026-11-26: W2-D merged: playground reuses extension Pill/Panel in a shadow root; placeholder time metric until W2-F. 190 tests. Usage 87%, so no new wave before the 23:30 reset.
+- 2026-11-26: W2-A merged: time metric with assumed seed floors (HTTP default timeout 5 min max). 239 tests pass, 2 skipped, 2 todo; follow-ups folded into W2-F. Usage 92%.
