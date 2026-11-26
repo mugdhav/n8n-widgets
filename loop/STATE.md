@@ -4,7 +4,7 @@ Last updated: 2026-11-26
 
 ## Current
 - Wave: 1
-- In progress: W2-F1 core, W2-F2 adapter, W2-F3 fixtures (then W2-F4 playground + unskip)
+- In progress: W2-G (display rules + fixture 16 incomplete); then W2-F4 playground swap
 - Blocked: –
 - Paused for usage limit: no (resumed 23:35 after reset)
 
@@ -40,3 +40,4 @@ Last updated: 2026-11-26
 - 2026-11-27: Owner decisions: the widget serves all n8n users and the owner's workspace is for testing only; time always in seconds; money always in USD, converted values marked with *, amber colour and a tooltip; E2E via Playwright because Claude-in-Chrome has not worked. Task W2-G added.
 - 2026-11-27: W2-F2 merged: every trigger maps to n8n:trigger; 41 core utility nodes are builtin with free seed entries. 328 tests.
 - 2026-11-27: W2-F1 merged: manual-only chains dropped, cycle/unresolved flags lifted to the caller, continueErrorOutput treated as exclusive outputs, NodeEvaluation.incomplete. Fixture 14/14b skips pending W2-F4.
+- 2026-11-27: W2-F3 merged (fixture corrections). Re-enabled all skipped fixture cases; only 16-mcp-tool waits on W2-G.
