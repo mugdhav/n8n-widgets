@@ -4,7 +4,7 @@ Last updated: 2026-11-26
 
 ## Current
 - Wave: 1
-- In progress: W2-G (display rules + fixture 16 incomplete); then W2-F4 playground swap
+- In progress: W2-G, W3-D (options + storage), W4-D (template docs)
 - Blocked: –
 - Paused for usage limit: no (resumed 23:35 after reset)
 
