@@ -8,7 +8,7 @@ Plan: `C:\Users\lenovo\.claude\plans\temporal-doodling-treehouse-of-454df847-af8
 | W0 | 0 | Workspace scaffold, core types, loop setup | root, core | – | done | `pnpm gate` green |
 | W1-A | 1 | Core engine: graph, longest/shortest path, IF/Switch, loops, sub-workflow + cycle guard, layered lookup, `estimate()` | core | W0 | done | unit tests: parallel=max, loop×N, IF min≠max, cycle guard |
 | W1-B | 1 | Pricing schema (zod) + v1 seed prices from official pages with `asOf` | pricing | W0 | done | schema tests; every entry has source URL + asOf |
-| W1-C | 1 | WXT extension scaffold, Shadow DOM pill (mock) on `*.app.n8n.cloud/workflow/*` | extension | W0 | doing | `pnpm --filter extension build` ok; no-op off editor pages |
+| W1-C | 1 | WXT extension scaffold, Shadow DOM pill (mock) on `*.app.n8n.cloud/workflow/*` | extension | W0 | done | `pnpm --filter extension build` ok; no-op off editor pages |
 | W1-D | 1 | Fixtures + expected outputs (synthetic + 3 templates) | fixtures | W0 | doing | each fixture has `*.expected.json` |
 | W2-A | 2 | Time metric: floor table, fixed/perItem/fromParam, Wait, HTTP timeout+retries | time | W1-A, W1-D | todo | fixture tests green |
 | W2-B | 2 | Cost metric: perToken heuristic, perCall host, perChar/perUnit, planBased, unknown/incomplete, Cloud floor | cost | W1-A, W1-B, W1-D | todo | fixture tests green |

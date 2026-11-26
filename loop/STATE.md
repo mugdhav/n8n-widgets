@@ -4,7 +4,7 @@ Last updated: 2026-11-26
 
 ## Current
 - Wave: 1
-- In progress: W1-C, W1-D; W2-E paused (owner question)
+- In progress: W1-D, W2-E (resumed)
 - Blocked: –
 - Paused for usage limit: no
 
@@ -29,3 +29,5 @@ Last updated: 2026-11-26
 - 2026-11-26: W1-A merged (38 tests, 200-node estimate ~3.8 ms). Decisions: sub-nodes priced by the parent metric; sub-workflow runs add no extra Cloud execution floor. Follow-ups in W2-E.
 - 2026-11-26: W1-B merged: 59 seed price entries, all asOf 2026-11-26, from official pages. Cloud plans are EUR annual only (Starter €20/2.5k exec, Pro €50/10k). IPQS has no public per-call price, so it is planBased.
 - 2026-11-26: Owner rule: no Co-Authored-By trailer in commits.
+- 2026-11-26: W1-C merged: WXT + Preact extension builds to packages/extension/.output/chrome-mv3; 86 tests. Owner to check at GATE-1: pill offsets in src/ui/App.tsx (guessed 240/16 px), visual match with the mockup, and "300ms" vs mockup "0.3s" row formatting.
+- 2026-11-26: Remote origin = https://github.com/mugdhav/n8n-widgets.git (owner approved), master pushed.
