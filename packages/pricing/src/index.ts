@@ -1,6 +1,6 @@
 // Author: Mugdha Vairagade
 // Versioned pricing table: schema, bundled seed, validation, lookup and merge.
-import { pricingTableSchema, type CloudPlan, type PriceEntry, type PricingTable } from "./schema.js";
+import { pricingTableSchema, type CloudPlan, type FxRates, type PriceEntry, type PricingTable } from "./schema.js";
 import seed from "./seed.json";
 
 export * from "./schema.js";
@@ -33,6 +33,47 @@ export function cloudPlans(table: PricingTable = loadBundled()): Record<string, 
   return table.cloudPlans ?? {};
 }
 
+/** A value converted to USD: the original amount and the rate used (same shape as core `CurrencyConversion`). */
+export interface Conversion {
+  /** ISO 4217 code of the original currency. */
+  from: string;
+  /** Original amount, in `from`. */
+  amount: number;
+  /** 1 `from` = `rate` USD. */
+  rate: number;
+  asOf: string;
+  sourceUrl: string;
+}
+
+export interface UsdAmount {
+  usd: number;
+  /** Present only when the input currency was not USD. */
+  converted?: Conversion;
+}
+
+/**
+ * Convert `amount` in `currency` to USD with `fxRates` (key `<CURRENCY>/USD`), taken from a
+ * pricing table (default: bundled) or passed directly. USD passes through with no `converted`.
+ * Throws if no rate is known: a value in another currency must never be shown as USD unconverted.
+ */
+export function convertToUsd(
+  amount: number,
+  currency: string,
+  table: Pick<PricingTable, "fxRates"> | FxRates = loadBundled(),
+): UsdAmount {
+  const cur = currency.toUpperCase();
+  if (cur === "USD") return { usd: amount };
+  const isTable = "fxRates" in table || "entries" in table;
+  const rates = isTable ? (table as Pick<PricingTable, "fxRates">).fxRates : (table as FxRates);
+  const key = `${cur}/USD`;
+  const fx = rates && Object.hasOwn(rates, key) ? rates[key] : undefined;
+  if (!fx) throw new Error(`no exchange rate for ${key} in the pricing table`);
+  return {
+    usd: amount * fx.rate,
+    converted: { from: cur, amount, rate: fx.rate, asOf: fx.asOf, sourceUrl: fx.sourceUrl },
+  };
+}
+
 /** Exact-key lookup, e.g. `lookupPrice(t, "openai:gpt-4o-mini")`. */
 export function lookupPrice(table: PricingTable, key: string): PriceEntry | undefined {
   return Object.hasOwn(table.entries, key) ? table.entries[key] : undefined;
@@ -54,7 +95,7 @@ const isOwned = (e: PriceEntry) => e.source === "user" || e.source === "calibrat
  * Merge an override table (e.g. the user's stored table) onto a base table (bundled or remote defaults).
  * - user / calibrated entries in the override are kept, including keys the base does not have;
  * - default / remote entries in the override are stale copies and are replaced by the base;
- * - version, generatedAt and cloudPlans come from the base.
+ * - version, generatedAt, cloudPlans and fxRates come from the base.
  */
 export function mergeTables(base: PricingTable, override: PricingTable): MergeResult {
   const entries: Record<string, PriceEntry> = { ...base.entries };

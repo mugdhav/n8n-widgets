@@ -1,6 +1,17 @@
 // Author: Mugdha Vairagade
 import type { MetricResult } from "@n8n-est/core";
+import { convertedMarker, markText, type ConvertedMarker } from "../lib/converted";
 import { formatMs, formatUsd } from "../lib/format";
+
+/** A money value; converted values get an asterisk, the amber colour and the conversion tooltip. */
+export function Money({ text, marker, class: cls }: { text: string; marker?: ConvertedMarker; class?: string }) {
+  const base = cls ? `num ${cls}` : "num";
+  return (
+    <span class={marker ? `${base} converted` : base} title={marker?.title}>
+      {markText(text, marker)}
+    </span>
+  );
+}
 
 export interface PillProps {
   time?: MetricResult;
@@ -34,7 +45,7 @@ export function Pill({ time, cost, open, onToggle }: PillProps) {
       {/* MetricResult.min is treated as the full total (perRun already included). */}
       {time && <span class="num">{formatMs(time.min, { floor: true })}</span>}
       {time && cost && <span class="pill-divider" aria-hidden="true" />}
-      {cost && <span class="num">{formatUsd(cost.min, { floor: true })}</span>}
+      {cost && <Money text={formatUsd(cost.min, { floor: true })} marker={convertedMarker(cost, "total")} />}
       {incomplete && (
         <span class="pill-incomplete" title="Incomplete: some nodes are excluded or unknown">
           !

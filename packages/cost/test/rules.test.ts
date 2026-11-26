@@ -270,8 +270,16 @@ describe("AI Agent tools", () => {
     const m = createCostMetric({ prices: table, detect: detectStub });
     const ev = m.evaluate(agent, ctx(agent, [lmOpenAi({ maxTokens: 1 }), mcp]));
     expect(ev.excluded).toBeUndefined();
+    expect(ev.incomplete).toBe(true);
+    expect(ev.min).toBeGreaterThan(0);
     expect(ev.flags).toEqual(expect.arrayContaining(["approximate", "unknown-price"]));
     expect(ev.note).toContain("MCP: no price");
+  });
+
+  it("a fully priced agent is not incomplete", () => {
+    const m = createCostMetric({ prices: table, detect: detectStub });
+    const ev = m.evaluate(agent, ctx(agent, [lmOpenAi({ maxTokens: 1 })]));
+    expect(ev.incomplete).toBeUndefined();
   });
 });
 
@@ -323,11 +331,46 @@ describe("n8n Cloud floor (perRun)", () => {
     expect(r.min).toBeCloseTo(0.004, 12);
   });
 
-  it("keeps a non-USD floor and names the currency in the note", () => {
-    const m = createCostMetric({ prices: table, detect: detectStub, cloudFloor: { amount: 0.008, currency: "EUR" } });
+  it("converts a EUR floor to USD with fxRates and flags it", () => {
+    const fx = { "EUR/USD": { rate: 1.1, asOf: "2026-11-26", sourceUrl: "https://www.ecb.europa.eu/x" } };
+    const m = createCostMetric({ prices: table, detect: detectStub, cloudFloor: { amount: 0.008, currency: "EUR" }, fxRates: fx });
+    const pr = m.perRun!(w, {})!;
+    expect(pr.min).toBeCloseTo(0.0088, 12);
+    expect(pr.max).toBeCloseTo(0.0088, 12);
+    expect(pr.flags).toEqual(["converted-currency"]);
+    expect(pr.converted).toEqual({ from: "EUR", amount: 0.008, rate: 1.1, asOf: "2026-11-26", sourceUrl: "https://www.ecb.europa.eu/x" });
+    expect(pr.note).toContain("EUR");
+    const r = estimate(w, [m]).cost!;
+    expect(r.perRun?.converted?.rate).toBe(1.1);
+    expect(r.min).toBeCloseTo(0.0088, 12);
+  });
+
+  it("takes fxRates from the pricing table, else the bundled table", () => {
+    const fx = { "EUR/USD": { rate: 2, asOf: "2026-11-26", sourceUrl: "https://example.com/fx" } };
+    const pt: PricingTable = { version: 1, generatedAt: "2026-11-26T00:00:00Z", currency: "USD", entries: {}, fxRates: fx };
+    const own = createCostMetric({ prices: pt, detect: detectStub, cloudFloor: { amount: 0.01, currency: "EUR" } });
+    expect(own.perRun!(w, {})!.min).toBeCloseTo(0.02, 12);
+    const bundledRate = loadBundled().fxRates!["EUR/USD"]!;
+    const dflt = createCostMetric({ prices: table, detect: detectStub, cloudFloor: { amount: 0.01, currency: "EUR" } });
+    const pr = dflt.perRun!(w, {})!;
+    expect(pr.min).toBeCloseTo(0.01 * bundledRate.rate, 12);
+    expect(pr.converted?.asOf).toBe(bundledRate.asOf);
+  });
+
+  it("keeps a floor unconverted, unflagged and labelled when no rate exists", () => {
+    const m = createCostMetric({ prices: table, detect: detectStub, cloudFloor: { amount: 0.008, currency: "EUR" }, fxRates: {} });
     const pr = m.perRun!(w, {})!;
     expect(pr.min).toBe(0.008);
-    expect(pr.note).toContain("EUR");
+    expect(pr.converted).toBeUndefined();
+    expect(pr.flags).toBeUndefined();
+    expect(pr.note).toContain("not converted to USD");
+  });
+
+  it("a USD floor is not converted", () => {
+    const m = createCostMetric({ prices: table, detect: detectStub, cloudFloor: { amount: 0.004, currency: "USD" } });
+    const pr = m.perRun!(w, {})!;
+    expect(pr.converted).toBeUndefined();
+    expect(pr.flags).toBeUndefined();
   });
 
   it("cloudFloorFromPlan uses the bundled plans and keeps EUR", () => {

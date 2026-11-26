@@ -29,8 +29,6 @@ const metric = createCostMetric({
  * outside packages/cost (see the reason). Their numeric totals are still checked below.
  */
 const KNOWN_GAPS: Record<string, string> = {
-  "synthetic/16-mcp-tool.json":
-    "core gap: the engine never evaluates ai_* sub-nodes, so the unpriced MCP Client sub-node cannot appear in unknownNodes or set incomplete; the cost metric flags the parent (Research Agent) instead",
   "synthetic/13-subworkflow.json#withoutResolver":
     "suspected fixture error: core adds subworkflow-unresolved to Run Child for every metric (the child's cost is unknown too), so cost unknownNodes is [Run Child], as for time; the expected file says []",
   "synthetic/14-subworkflow-cycle.json":

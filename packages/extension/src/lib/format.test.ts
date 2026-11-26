@@ -1,21 +1,29 @@
 // Author: Mugdha Vairagade
 import { describe, expect, it } from "vitest";
-import { formatMs, formatUsd } from "./format";
+import { formatBadge, formatMs, formatUsd } from "./format";
 
 describe("formatMs", () => {
   it.each([
-    [0, "0ms"],
-    [250, "250ms"],
-    [999.4, "999ms"],
+    [0, "0.0s"],
+    [49, "0.0s"],
+    [50, "0.1s"],
+    [250, "0.3s"],
+    [300, "0.3s"],
+    [999.4, "1.0s"],
     [1000, "1.0s"],
     [1900, "1.9s"],
     [5700, "5.7s"],
-    [59_960, "1m 0s"],
-    [65_000, "1m 5s"],
-    [3_720_000, "1h 2m"],
+    [59_960, "60.0s"],
+    [65_000, "65.0s"],
+    [300_000, "300.0s"],
+    [3_720_000, "3720.0s"],
     [Infinity, "∞"],
   ])("%s -> %s", (ms, out) => {
     expect(formatMs(ms)).toBe(out);
+  });
+
+  it("never shows ms or minutes", () => {
+    for (const ms of [1, 12, 999, 61_000, 7_200_000]) expect(formatMs(ms)).toMatch(/^\d+\.\ds$/);
   });
 
   it("prefixes floors with ≥", () => {
@@ -26,6 +34,15 @@ describe("formatMs", () => {
   it("renders invalid input as a dash", () => {
     expect(formatMs(NaN)).toBe("–");
     expect(formatMs(-5)).toBe("–");
+  });
+});
+
+describe("formatBadge", () => {
+  it("prefixes seconds with +", () => {
+    expect(formatBadge(1200)).toBe("+1.2s");
+    expect(formatBadge(20)).toBe("+0.0s");
+    expect(formatBadge(Infinity)).toBe("+∞");
+    expect(formatBadge(NaN)).toBe("–");
   });
 });
 

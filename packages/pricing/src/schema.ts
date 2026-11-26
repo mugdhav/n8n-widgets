@@ -92,12 +92,28 @@ export const cloudPlanSchema = z.object({
   notes: z.string().optional(),
 });
 
+/** Exchange-rate key: `<FROM>/<TO>`, ISO 4217 codes, e.g. `EUR/USD`. */
+export const fxPairSchema = z.string().regex(/^[A-Z]{3}\/[A-Z]{3}$/, { message: "key must look like EUR/USD" });
+
+/** One exchange rate: 1 FROM = `rate` TO, as published on `asOf`. */
+export const fxRateSchema = z.object({
+  rate: z
+    .number()
+    .refine((n) => Number.isFinite(n), { message: "rate must be a finite number" })
+    .refine((n) => n > 0 && n < 1000, { message: "rate must be greater than 0 and less than 1000" }),
+  asOf: isoDateSchema,
+  /** Official page the rate was taken from (e.g. the ECB euro reference rates). */
+  sourceUrl: z.url({ protocol: /^https?$/ }),
+});
+
 export const pricingTableSchema = z.object({
   version: z.number().int().positive(),
   generatedAt: z.string().refine((s) => !Number.isNaN(Date.parse(s)), { message: "generatedAt must be a date" }),
   currency: z.literal("USD"),
   entries: z.record(priceKeySchema, priceEntrySchema),
   cloudPlans: z.record(z.string().regex(/^[a-z0-9-]+$/), cloudPlanSchema).optional(),
+  /** Exchange rates to USD for prices published in another currency, keyed `<FROM>/USD`. */
+  fxRates: z.record(fxPairSchema, fxRateSchema).optional(),
 });
 
 export type PriceKey = z.infer<typeof priceKeySchema>;
@@ -113,4 +129,7 @@ export type FreeEntry = z.infer<typeof freeSchema>;
 export type PriceEntry = z.infer<typeof priceEntrySchema>;
 export type PriceRule = PriceEntry["rule"];
 export type CloudPlan = z.infer<typeof cloudPlanSchema>;
+export type FxRate = z.infer<typeof fxRateSchema>;
+/** Keyed `<FROM>/<TO>`, e.g. `EUR/USD`. */
+export type FxRates = Record<string, FxRate>;
 export type PricingTable = z.infer<typeof pricingTableSchema>;

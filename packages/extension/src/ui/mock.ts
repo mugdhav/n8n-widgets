@@ -78,7 +78,19 @@ export const MOCK_ESTIMATE: EstimateResult = {
     },
     unknownNodes: [],
     incomplete: false,
-    perRun: { min: 0.0004, max: 0.0004, note: "n8n Cloud per-execution floor" },
+    perRun: {
+      min: 0.0004,
+      max: 0.0004,
+      note: "n8n Cloud per-execution floor",
+      flags: ["converted-currency"],
+      converted: {
+        from: "EUR",
+        amount: 0.000364,
+        rate: 1.0975,
+        asOf: "2026-11-26",
+        sourceUrl: "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      },
+    },
   },
 };
 
