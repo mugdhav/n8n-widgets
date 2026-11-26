@@ -4,9 +4,9 @@ Last updated: 2026-11-26
 
 ## Current
 - Wave: 1
-- In progress: none (wave 2 complete except W2-F)
+- In progress: W2-F1 core, W2-F2 adapter, W2-F3 fixtures (then W2-F4 playground + unskip)
 - Blocked: –
-- Paused for usage limit: YES, 96% at 22:37; resumes after the 23:30 reset with W2-F
+- Paused for usage limit: no (resumed 23:35 after reset)
 
 ## Iteration protocol (what each `/loop` firing does)
 1. Read `loop/usage.json` (`used_percentage`, `resets_at` epoch s).
