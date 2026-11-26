@@ -4,7 +4,7 @@ Last updated: 2026-11-26
 
 ## Current
 - Wave: 1
-- In progress: W1-D, W2-E (resumed)
+- In progress: W2-A, W2-B, W2-C, W2-D, W2-E
 - Blocked: –
 - Paused for usage limit: no
 
@@ -31,3 +31,4 @@ Last updated: 2026-11-26
 - 2026-11-26: Owner rule: no Co-Authored-By trailer in commits.
 - 2026-11-26: W1-C merged: WXT + Preact extension builds to packages/extension/.output/chrome-mv3; 86 tests. Owner to check at GATE-1: pill offsets in src/ui/App.tsx (guessed 240/16 px), visual match with the mockup, and "300ms" vs mockup "0.3s" row formatting.
 - 2026-11-26: Remote origin = https://github.com/mugdhav/n8n-widgets.git (owner approved), master pushed.
+- 2026-11-26: W1-D merged: 18 synthetic fixtures + 3 template fixtures with hand-computed expected outputs (semantics in fixtures/README.md). Known mismatch to reconcile after W2-E: fixtures treat several roots as parallel, W2-E makes triggers alternatives. The raw template 2677 contains a third-party IPQS key; it stays only in gitignored fixtures/local.
