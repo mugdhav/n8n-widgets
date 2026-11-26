@@ -3,8 +3,8 @@
 Last updated: 2026-11-26
 
 ## Current
-- Wave: 1 (starting)
-- In progress: –
+- Wave: 1
+- In progress: W1-B, W1-C, W1-D
 - Blocked: –
 - Paused for usage limit: no
 
@@ -26,3 +26,4 @@ Last updated: 2026-11-26
 
 ## Log
 - 2026-11-26: W0 done. Workspace, core types, statusline usage writer, loop skill enabled.
+- 2026-11-26: W1-A merged (38 tests, 200-node estimate ~3.8 ms). Decisions: sub-nodes priced by the parent metric; sub-workflow runs add no extra Cloud execution floor. Follow-ups in W2-E.
