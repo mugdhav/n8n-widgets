@@ -623,6 +623,42 @@
       "asOf": "2026-11-26",
       "sourceUrl": "https://n8n.io/pricing"
     },
+    "n8n:switch": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Switch",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-26",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:code": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Code",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-26",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:noOp": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "No Operation",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-26",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:stickyNote": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Sticky Note",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-26",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
     "n8n-cloud:starter": {
       "rule": "planBased",
       "provider": "n8n",
