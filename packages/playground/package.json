@@ -1,0 +1,22 @@
+{
+  "name": "@n8n-est/playground",
+  "version": "0.1.0",
+  "private": true,
+  "author": "Mugdha Vairagade",
+  "license": "MIT",
+  "type": "module",
+  "description": "Standalone page: paste n8n workflow JSON and see the time and cost estimate. Nothing leaves the browser.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@n8n-est/core": "workspace:*",
+    "preact": "^10.29.8"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0"
+  }
+}
