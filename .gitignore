@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.output/
+.wxt/
+fixtures/local/
+loop/usage.json
+*.log
+.env*
+.claude/settings.local.json

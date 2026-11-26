@@ -1,0 +1,28 @@
+# Loop state (checkpoint)
+
+Last updated: 2026-11-26
+
+## Current
+- Wave: 1 (starting)
+- In progress: –
+- Blocked: –
+- Paused for usage limit: no
+
+## Iteration protocol (what each `/loop` firing does)
+1. Read `loop/usage.json` (`used_percentage`, `resets_at` epoch s).
+   - Missing file: continue, but stop at the first limit error and wake in 30 min.
+   - ≥ 85 % and about to start a wave, or ≥ 95 % between steps: update this file, then
+     `ScheduleWakeup(min(3600, resets_at − now + 120), noop: true)`. Chain wakeups if the reset is further away.
+2. Take all `todo` tasks in `TASKS.md` whose deps are `done`. Skip `GATE-*` (those need the owner: ask and stop).
+3. Spawn one agent per task in parallel (`isolation: "worktree"`, disjoint packages).
+4. Merge each worktree, then run `pnpm gate`. On failure, add a fix task; after 2 failures, mark it `blocked`.
+5. Commit per task (author Mugdha Vairagade), update `TASKS.md` and this file, and wake in 60 s.
+
+## Owner answers
+- n8n Cloud URL: (pending GATE-1)
+- n8n version: (pending GATE-1)
+- Cloud plan price / included executions: (pending GATE-1)
+- Pricing JSON location: (pending GATE-2)
+
+## Log
+- 2026-11-26: W0 done. Workspace, core types, statusline usage writer, loop skill enabled.

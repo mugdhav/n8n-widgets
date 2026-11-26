@@ -1,0 +1,13 @@
+{
+  "name": "@n8n-est/time",
+  "version": "0.1.0",
+  "private": true,
+  "author": "Mugdha Vairagade",
+  "license": "MIT",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p tsconfig.json" },
+  "dependencies": { "@n8n-est/core": "workspace:*" }
+}

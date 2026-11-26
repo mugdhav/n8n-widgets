@@ -1,0 +1,30 @@
+# Build task graph
+
+Status: `todo` · `doing` · `done` · `blocked` · `gate` (waiting on the owner)
+Plan: `C:\Users\lenovo\.claude\plans\temporal-doodling-treehouse-of-454df847-af82-4df2-9b2b-a344b12a3fae.md`
+
+| id | wave | task | package | deps | status | acceptance |
+|----|------|------|---------|------|--------|-----------|
+| W0 | 0 | Workspace scaffold, core types, loop setup | root, core | – | done | `pnpm gate` green |
+| W1-A | 1 | Core engine: graph, longest/shortest path, IF/Switch, loops, sub-workflow + cycle guard, layered lookup, `estimate()` | core | W0 | todo | unit tests: parallel=max, loop×N, IF min≠max, cycle guard |
+| W1-B | 1 | Pricing schema (zod) + v1 seed prices from official pages with `asOf` | pricing | W0 | todo | schema tests; every entry has source URL + asOf |
+| W1-C | 1 | WXT extension scaffold, Shadow DOM pill (mock) on `*.app.n8n.cloud/workflow/*` | extension | W0 | todo | `pnpm --filter extension build` ok; no-op off editor pages |
+| W1-D | 1 | Fixtures + expected outputs (synthetic + 3 templates) | fixtures | W0 | todo | each fixture has `*.expected.json` |
+| W2-A | 2 | Time metric: floor table, fixed/perItem/fromParam, Wait, HTTP timeout+retries | time | W1-A, W1-D | todo | fixture tests green |
+| W2-B | 2 | Cost metric: perToken heuristic, perCall host, perChar/perUnit, planBased, unknown/incomplete, Cloud floor | cost | W1-A, W1-B, W1-D | todo | fixture tests green |
+| W2-C | 2 | Provider detection map (node type + credential type/name only) | extension/adapter | W1-B, W1-C | todo | unit tests; no secret fields read |
+| W2-D | 2 | Playground page (paste JSON → time+cost) | playground | W1-A | todo | builds; renders fixture results |
+| GATE-1 | – | Owner: n8n Cloud URL, version, load unpacked extension, Cloud plan price + included executions | – | W2-* | todo | owner answers recorded in STATE.md |
+| W3-A | 3 | Adapter saved-workflow path (public API) | extension | GATE-1 | todo | |
+| W3-B | 3 | Live-edit path (Pinia from `#app`, 300 ms debounce) | extension | GATE-1 | todo | |
+| W3-C | 3 | UI: pill, panel, click-to-edit 3 scopes, badges | extension/ui | W2-* | todo | |
+| W3-D | 3 | Options page + storage (sync sharded, host-keyed, versioned) | extension/options | W2-* | todo | |
+| GATE-2 | – | Owner: GitHub Pages location for pricing JSON | – | – | todo | |
+| W4-A | 4 | Remote pricing fetch + fallback + "default changed" | pricing | GATE-2 | todo | offline test |
+| W4-B | 4 | Calibration from executions API | extension | W3-A | todo | |
+| W4-C | 4 | Docs, PRIVACY.md, TESTED_VERSIONS.md | docs | W3-* | todo | |
+| W4-D | 4 | `docs/examples/` walkthroughs for 3 templates | docs | W2-D | todo | |
+| W5 | 5 | E2E on owner's Cloud, GIF, benchmarks, code + security review, zip | all | W4-* | todo | acceptance criteria in both handoffs |
+
+## v2 backlog (not built in v1)
+Gemini, Mistral, Hugging Face, Ollama, ElevenLabs, OpenAI TTS/Whisper, Resend, SendGrid, Twilio, DALL·E, Stability, Replicate, Clerk, Airtable, Notion, Slack. Rule kinds already exist, so these are pricing-data additions.
