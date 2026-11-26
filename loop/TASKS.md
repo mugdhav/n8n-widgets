@@ -7,7 +7,7 @@ Plan: `C:\Users\lenovo\.claude\plans\temporal-doodling-treehouse-of-454df847-af8
 |----|------|------|---------|------|--------|-----------|
 | W0 | 0 | Workspace scaffold, core types, loop setup | root, core | – | done | `pnpm gate` green |
 | W1-A | 1 | Core engine: graph, longest/shortest path, IF/Switch, loops, sub-workflow + cycle guard, layered lookup, `estimate()` | core | W0 | done | unit tests: parallel=max, loop×N, IF min≠max, cycle guard |
-| W1-B | 1 | Pricing schema (zod) + v1 seed prices from official pages with `asOf` | pricing | W0 | doing | schema tests; every entry has source URL + asOf |
+| W1-B | 1 | Pricing schema (zod) + v1 seed prices from official pages with `asOf` | pricing | W0 | done | schema tests; every entry has source URL + asOf |
 | W1-C | 1 | WXT extension scaffold, Shadow DOM pill (mock) on `*.app.n8n.cloud/workflow/*` | extension | W0 | doing | `pnpm --filter extension build` ok; no-op off editor pages |
 | W1-D | 1 | Fixtures + expected outputs (synthetic + 3 templates) | fixtures | W0 | doing | each fixture has `*.expected.json` |
 | W2-A | 2 | Time metric: floor table, fixed/perItem/fromParam, Wait, HTTP timeout+retries | time | W1-A, W1-D | todo | fixture tests green |
@@ -15,7 +15,7 @@ Plan: `C:\Users\lenovo\.claude\plans\temporal-doodling-treehouse-of-454df847-af8
 | W2-C | 2 | Provider detection map (node type + credential type/name only) | extension/adapter | W1-B, W1-C | todo | unit tests; no secret fields read |
 | W2-D | 2 | Playground page (paste JSON → time+cost) | playground | W1-A | todo | builds; renders fixture results |
 | W2-E | 2 | Core follow-ups from W1-A: (1) several trigger roots = alternative starts (min = min over triggers, max = max), non-trigger orphan roots ignored + flagged; (2) Execute Workflow with `waitForSubWorkflow: false` adds only a dispatch floor for time; (3) Merge in append mode sums item counts for max | core | W1-A | todo | unit tests for each |
-| GATE-1 | – | Owner: n8n Cloud URL, version, load unpacked extension, Cloud plan price + included executions | – | W2-* | todo | owner answers recorded in STATE.md |
+| GATE-1 | – | Owner: n8n Cloud URL, version, load unpacked extension, Cloud plan + billing (n8n lists EUR, annual only: USD display or EUR/USD rate?) | – | W2-* | todo | owner answers recorded in STATE.md |
 | W3-A | 3 | Adapter saved-workflow path (public API) | extension | GATE-1 | todo | |
 | W3-B | 3 | Live-edit path (Pinia from `#app`, 300 ms debounce) | extension | GATE-1 | todo | |
 | W3-C | 3 | UI: pill, panel, click-to-edit 3 scopes, badges | extension/ui | W2-* | todo | |
