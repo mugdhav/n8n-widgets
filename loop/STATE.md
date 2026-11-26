@@ -37,3 +37,4 @@ Last updated: 2026-11-26
 - 2026-11-26: W2-D merged: playground reuses extension Pill/Panel in a shadow root; placeholder time metric until W2-F. 190 tests. Usage 87%, so no new wave before the 23:30 reset.
 - 2026-11-26: W2-A merged: time metric with assumed seed floors (HTTP default timeout 5 min max). 239 tests pass, 2 skipped, 2 todo; follow-ups folded into W2-F. Usage 92%.
 - 2026-11-26: W2-B merged: cost metric. 292 tests pass, 4 skipped, 2 todo. Paused at 96% usage.
+- 2026-11-27: Owner decisions: the widget serves all n8n users and the owner's workspace is for testing only; time always in seconds; money always in USD, converted values marked with *, amber colour and a tooltip; E2E via Playwright because Claude-in-Chrome has not worked. Task W2-G added.

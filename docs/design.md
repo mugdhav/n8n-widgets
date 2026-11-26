@@ -27,6 +27,19 @@ Author: Mugdha Vairagade. The source mockup is in the repo root, and its values 
 - Follows canvas pan and zoom.
 - Edges on the critical path are highlighted in solid indigo. Off-path branches stay dashed grey (n8n default).
 
+## Units and currency (owner decision, 2026-11-27)
+- **Time is always in seconds:** `0.3s`, `1.9s`, `300.0s` (one decimal). Values below 0.05 s show as `0.0s`, ∞ as `∞`. No ms or minutes in the UI. The edit box may still take input in ms.
+- **Money is always in USD.** Any figure that went through currency conversion (e.g. the n8n Cloud per-execution floor, which n8n prices in EUR) is marked in three ways:
+  - an asterisk after the value: `$0.0087*`
+  - a different colour: amber `#B45309`
+  - a tooltip: "Converted from €0.0080 at 1 EUR = 1.09 USD (rate as of YYYY-MM-DD, source)"
+
+  The pill and the totals carry the marker when any part of them was converted.
+- **Exchange rates** are data, not code: they ship in the pricing JSON (`fxRates`, with `asOf` and `sourceUrl`). They are never fetched separately in the browser.
+
+## Audience
+The extension serves every n8n user: any `*.app.n8n.cloud` workspace, and self-hosted domains later through optional host permissions. The owner's workspace is a **test environment only**. Nothing in the code or the defaults depends on it.
+
 ## Tokens
 - Accent indigo, about `#4338CA` (hover `#3730A3`, tint `#EEF2FF`). Text `#111827`, muted `#6B7280`, chip bg `#F3F4F6`.
 - UI font: system sans. Numerals: `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`.
