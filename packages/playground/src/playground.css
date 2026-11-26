@@ -1,0 +1,132 @@
+/* Author: Mugdha Vairagade
+ * Page chrome only. The Pill and Panel bring the extension's own styles inside a shadow root.
+ */
+:root {
+  --pg-bg: #f6f7f9;
+  --pg-text: #111827;
+  --pg-muted: #6b7280;
+  --pg-border: #d1d5db;
+  --pg-accent: #4338ca;
+  --pg-error: #b91c1c;
+  --pg-error-bg: #fee2e2;
+  --pg-warn: #92400e;
+  --pg-warn-bg: #fef3c7;
+  --pg-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --pg-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--pg-bg);
+  color: var(--pg-text);
+  font-family: var(--pg-font);
+  font-size: 14px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 24px;
+  padding: 24px;
+  min-height: 100vh;
+}
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+}
+
+h1 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+.lede {
+  margin: 0 0 12px;
+  color: var(--pg-muted);
+}
+
+.input-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--pg-muted);
+  font-size: 12px;
+}
+.controls input,
+.controls select {
+  padding: 6px 8px;
+  border: 1px solid var(--pg-border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--pg-text);
+  font: inherit;
+  font-size: 14px;
+}
+.controls input {
+  width: 110px;
+}
+
+.json {
+  flex: 1;
+  min-height: 360px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--pg-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--pg-text);
+  font-family: var(--pg-mono);
+  font-size: 13px;
+  resize: vertical;
+}
+.json:focus,
+.controls input:focus,
+.controls select:focus {
+  outline: 2px solid var(--pg-accent);
+  outline-offset: -1px;
+}
+.json.dragging {
+  border-style: dashed;
+  border-color: var(--pg-accent);
+  background: #eef2ff;
+}
+
+.msg {
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.msg.error {
+  background: var(--pg-error-bg);
+  color: var(--pg-error);
+}
+.msg.warn {
+  background: var(--pg-warn-bg);
+  color: var(--pg-warn);
+}
+
+.output-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.empty {
+  color: var(--pg-muted);
+}
