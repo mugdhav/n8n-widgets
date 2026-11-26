@@ -304,9 +304,23 @@ function detectSmtp(): ProviderMatch {
 
 /* ---------- Built-ins ---------- */
 
-/** `n8n-nodes-base.<short>` → `n8n:<short>`. Keys match `packages/pricing/src/seed.json`. */
+/**
+ * `n8n-nodes-base.<short>` → `n8n:<short>`. Keys match `packages/pricing/src/seed.json`.
+ * Core / utility nodes that make no external call. Checked against the n8n docs
+ * (n8n docs knowledge search, 2026-11-27):
+ * - Core node list: https://docs.n8n.io/integrations/builtin/core-nodes and
+ *   https://docs.n8n.io/build/flow-logic (If, Switch, Merge, Compare Datasets, Code, Loop Over
+ *   Items `splitInBatches`, Wait, Execute Workflow, Stop And Error).
+ * - Data transformation: Aggregate, Limit, Remove Duplicates, Sort, Split Out, Summarize
+ *   (replace the hidden legacy Item Lists node).
+ *   https://docs.n8n.io/build/work-with-data/expressions-versus-data-nodes
+ *   https://docs.n8n.io/changelog/v30-breaking-changes#removed-nodes (also Function / Function
+ *   Item → Code, HTML Extract → HTML, Convert to File, Extract from File, Read/Write Files)
+ * - Date & Time, Crypto, HTML, XML, Markdown, Rename Keys, Execution Data, No Operation,
+ *   Debug Helper, JWT, TOTP, Execute Command, Compression: pages under
+ *   https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.<name>
+ */
 export const BUILTIN_SHORT_NAMES = [
-  "formTrigger",
   "form",
   "dataTable",
   "set",
@@ -318,9 +332,56 @@ export const BUILTIN_SHORT_NAMES = [
   "code",
   "noOp",
   "stickyNote",
+  "executeWorkflow",
+  "splitInBatches",
+  "limit",
+  "aggregate",
+  "filter",
+  "sort",
+  "removeDuplicates",
+  "splitOut",
+  "summarize",
+  "dateTime",
+  "crypto",
+  "html",
+  "xml",
+  "markdown",
+  "compareDatasets",
+  "renameKeys",
+  "itemLists",
+  "stopAndError",
+  "executionData",
+  "convertToFile",
+  "extractFromFile",
+  "compression",
+  "readWriteFile",
+  "debugHelper",
+  "jwt",
+  "totp",
+  "executeCommand",
+  "function",
+  "functionItem",
+  "htmlExtract",
 ] as const;
 
 const BUILTINS = new Set<string>(BUILTIN_SHORT_NAMES.map((s) => BASE + s));
+
+/**
+ * Trigger types that do not end in `Trigger`: Webhook, and the legacy Start / Cron / Interval
+ * (replaced by Manual Trigger and Schedule Trigger, see
+ * https://docs.n8n.io/changelog/v30-breaking-changes#removed-nodes).
+ */
+const EXTRA_TRIGGERS = new Set(["webhook", "start", "cron", "interval"].map((s) => BASE + s));
+
+/**
+ * Any trigger: a type whose name ends in `Trigger` (case-insensitive, any package, e.g.
+ * `manualTrigger`, `scheduleTrigger`, `gmailTrigger`, `@n8n/n8n-nodes-langchain.chatTrigger`),
+ * or one of `EXTRA_TRIGGERS`. Triggers, polling app triggers included, have no per-call price:
+ * n8n bills per workflow execution. https://docs.n8n.io/connect/create-nodes/plan-your-node/choose-a-node-type
+ */
+export function isTriggerType(type: string): boolean {
+  return /trigger$/i.test(type) || EXTRA_TRIGGERS.has(type);
+}
 
 /* ---------- Entry point ---------- */
 
@@ -353,6 +414,10 @@ export function detectProvider(
   if (MCP_NODES.has(type)) return detectMcp(node);
   if (GMAIL_NODES.has(type)) return detectGmail(node);
   if (SMTP_NODES.has(type)) return detectSmtp();
+
+  if (isTriggerType(type)) {
+    return { kind: "builtin", provider: "n8n", priceKey: "n8n:trigger", flags: [] };
+  }
 
   if (BUILTINS.has(type)) {
     return { kind: "builtin", provider: "n8n", priceKey: `n8n:${type.slice(BASE.length)}`, flags: [] };

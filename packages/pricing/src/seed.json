@@ -659,6 +659,285 @@
       "asOf": "2026-11-26",
       "sourceUrl": "https://n8n.io/pricing"
     },
+    "n8n:trigger": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Trigger (any)",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:executeWorkflow": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Execute Sub-workflow",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:splitInBatches": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Loop Over Items (Split in Batches)",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:limit": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Limit",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:aggregate": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Aggregate",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:filter": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Filter",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:sort": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Sort",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:removeDuplicates": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Remove Duplicates",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:splitOut": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Split Out",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:summarize": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Summarize",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:dateTime": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Date & Time",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:crypto": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Crypto",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:html": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "HTML",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:xml": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "XML",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:markdown": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Markdown",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:compareDatasets": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Compare Datasets",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:renameKeys": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Rename Keys",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:itemLists": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Item Lists (legacy)",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:stopAndError": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Stop and Error",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:executionData": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Execution Data",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:convertToFile": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Convert to File",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:extractFromFile": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Extract from File",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:compression": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Compression",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:readWriteFile": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Read/Write Files from Disk",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:debugHelper": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Debug Helper",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:jwt": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "JWT",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:totp": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "TOTP",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:executeCommand": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Execute Command",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:function": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Function (legacy)",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:functionItem": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Function Item (legacy)",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:htmlExtract": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "HTML Extract (legacy)",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-11-27",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
     "n8n-cloud:starter": {
       "rule": "planBased",
       "provider": "n8n",

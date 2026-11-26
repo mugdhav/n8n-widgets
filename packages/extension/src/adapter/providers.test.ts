@@ -1,7 +1,16 @@
 // Author: Mugdha Vairagade
+import { readFileSync } from "node:fs";
 import type { N8nNode } from "@n8n-est/core";
 import { describe, expect, it } from "vitest";
-import { detectProvider, hostCandidates, normaliseAnthropic, normaliseOpenAi, parseHost } from "./index";
+import {
+  BUILTIN_SHORT_NAMES,
+  detectProvider,
+  hostCandidates,
+  isTriggerType,
+  normaliseAnthropic,
+  normaliseOpenAi,
+  parseHost,
+} from "./index";
 
 const LC = "@n8n/n8n-nodes-langchain.";
 const BASE = "n8n-nodes-base.";
@@ -281,7 +290,6 @@ describe("MCP", () => {
 
 describe("Built-ins", () => {
   it.each([
-    "formTrigger",
     "form",
     "dataTable",
     "set",
@@ -293,6 +301,25 @@ describe("Built-ins", () => {
     "code",
     "noOp",
     "stickyNote",
+    "executeWorkflow",
+    "splitInBatches",
+    "limit",
+    "aggregate",
+    "filter",
+    "sort",
+    "removeDuplicates",
+    "splitOut",
+    "summarize",
+    "dateTime",
+    "crypto",
+    "html",
+    "xml",
+    "markdown",
+    "compareDatasets",
+    "renameKeys",
+    "itemLists",
+    "stopAndError",
+    "executionData",
   ])("%s -> n8n:%s", (short) => {
     expect(detectProvider(node(BASE + short))).toEqual({
       kind: "builtin",
@@ -301,10 +328,55 @@ describe("Built-ins", () => {
       flags: [],
     });
   });
+
+  it.each([
+    `${BASE}manualTrigger`,
+    `${BASE}webhook`,
+    `${BASE}scheduleTrigger`,
+    `${BASE}formTrigger`,
+    `${BASE}executeWorkflowTrigger`,
+    `${BASE}errorTrigger`,
+    `${BASE}n8nTrigger`,
+    `${BASE}gmailTrigger`,
+    `${BASE}googleSheetsTrigger`,
+    `${BASE}start`,
+    `${BASE}cron`,
+    `${BASE}interval`,
+    `${LC}chatTrigger`,
+    `${LC}mcpTrigger`,
+    "community-node.somethingtrigger",
+  ])("trigger %s -> n8n:trigger", (type) => {
+    expect(isTriggerType(type)).toBe(true);
+    expect(detectProvider(node(type))).toEqual({
+      kind: "builtin",
+      provider: "n8n",
+      priceKey: "n8n:trigger",
+      flags: [],
+    });
+  });
+
+  it("respondToWebhook is not a trigger", () => {
+    expect(isTriggerType(`${BASE}respondToWebhook`)).toBe(false);
+  });
+
+  it("every builtin key and n8n:trigger has a free seed entry", () => {
+    const seed = JSON.parse(
+      readFileSync(new URL("../../../pricing/src/seed.json", import.meta.url), "utf8"),
+    ) as { entries: Record<string, { rule: string; provider: string }> };
+    for (const key of [...BUILTIN_SHORT_NAMES.map((s) => `n8n:${s}`), "n8n:trigger"]) {
+      expect(seed.entries[key], key).toMatchObject({ rule: "free", provider: "n8n" });
+    }
+  });
 });
 
 describe("Unknown", () => {
-  it.each([`${BASE}slack`, `${BASE}airtable`, `${LC}memoryBufferWindow`, "community-node.foo"])("%s -> unknown", (type) => {
+  it.each([
+    `${BASE}slack`,
+    `${BASE}airtable`,
+    `${BASE}googleSheets`,
+    `${LC}memoryBufferWindow`,
+    "community-node.foo",
+  ])("%s -> unknown", (type) => {
     expect(detectProvider(node(type))).toEqual({ kind: "unknown", flags: ["unknown-type"] });
   });
 });

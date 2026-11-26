@@ -15,6 +15,7 @@ export {
   BUILTIN_SHORT_NAMES,
   detectProvider,
   hostCandidates,
+  isTriggerType,
   normaliseAnthropic,
   normaliseOpenAi,
   parseHost,
