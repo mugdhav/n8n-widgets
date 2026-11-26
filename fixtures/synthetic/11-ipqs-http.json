@@ -1,0 +1,90 @@
+{
+  "id": "fixture-11",
+  "name": "11 IPQualityScore HTTP",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-0000-4000-8000-000000000048",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://ipqualityscore.com/api/json/ip/YOUR_API_KEY/1.1.1.1",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000049",
+      "name": "IPQS Check",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 500
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5e7f0000-0000-4000-8000-00000000004a",
+              "name": "fraudScore",
+              "value": "={{ $json.fraud_score }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-00000000004b",
+      "name": "Read Score",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "IPQS Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IPQS Check": {
+      "main": [
+        [
+          {
+            "node": "Read Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

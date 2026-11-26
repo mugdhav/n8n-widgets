@@ -1,0 +1,34 @@
+{
+  "fixture": "02-parallel-fanout.json",
+  "profile": "../test-profile.json",
+  "prices": "../test-prices.json",
+  "options": {
+    "assumedItems": 1
+  },
+  "time": {
+    "min": 1200,
+    "max": 4000,
+    "criticalPath": [
+      "Manual Trigger",
+      "Prepare",
+      "Branch A1",
+      "Branch A2",
+      "Merge"
+    ],
+    "minPath": [
+      "Manual Trigger",
+      "Prepare",
+      "Wait 1s",
+      "Merge"
+    ],
+    "unknownNodes": [],
+    "incomplete": false
+  },
+  "cost": {
+    "min": 0,
+    "max": 0,
+    "unknownNodes": [],
+    "incomplete": false
+  },
+  "_calc": "Prepare fans out (same output 0) to two parallel branches that meet at Merge. Branch A = Branch A1 100/1000 + Branch A2 100/1000 = 200/2000. Branch B = Wait 1s exact 1000/1000. Parallel = max of branches for BOTH bounds: min = max(200, 1000) = 1000 (via Wait 1s), max = max(2000, 1000) = 2000 (via A). Total = Trigger 0 + Prepare 100/1000 + parallel 1000/2000 + Merge 100/1000 = min 1200, max 4000. NOT the sum (sum would be min 1400 / max 5000)."
+}

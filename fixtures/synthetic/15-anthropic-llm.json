@@ -1,0 +1,89 @@
+{
+  "id": "fixture-15",
+  "name": "15 Anthropic LLM",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-0000-4000-8000-000000000061",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "You are drafting a reply to a customer who asked why their monthly invoice increased. Explain, in a calm and friendly tone, that the account moved from the Starter plan to the Team plan on the first of the month because a fourth seat was added, and that the Team plan is billed per seat. Mention that unused seats can be removed at any time from the Billing page and that the change applies from the next invoice. Offer to walk them through the steps on a short call. Keep the reply under one hundred and fifty words, use plain language, avoid internal terms such as proration or MRR, and finish with a short sign-off from the support team without adding any links."
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000062",
+      "name": "Draft Reply",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-5-5",
+          "cachedResultName": "Claude Sonnet 5.5"
+        },
+        "options": {
+          "maxTokensToSample": 1000
+        }
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000063",
+      "name": "Anthropic Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": "fake-id",
+          "name": "Example name"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Draft Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Draft Reply",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

@@ -1,0 +1,1105 @@
+{
+  "id": "lookalike-2677",
+  "name": "Email header IP and authentication check (look-alike of template 2677)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "email-header-check",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-00000000006e",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "e0000000-0000-4000-8000-00000000006d"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-00000000006f",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        0
+      ],
+      "disabled": true,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "fake-id",
+          "name": "Example name"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5e7f0000-0000-4000-8000-000000000070",
+              "name": "headers",
+              "value": "={{ $json.body.headers }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000071",
+      "name": "Set Headers From Webhook",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5e7f0000-0000-4000-8000-000000000072",
+              "name": "headers",
+              "value": "={{ $json.headers }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000073",
+      "name": "Set Headers From Gmail",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000074",
+      "name": "Normalize Headers",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Return one item per 'received' header line.\nconst h = $('Normalize Headers').item.json.headers || {};\nconst out = [];\nfor (const [k, v] of Object.entries(h)) {\n  if (k.toLowerCase() !== 'received') continue;\n  for (const line of [].concat(v)) out.push({ json: { value: String(line) } });\n}\nreturn out;"
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000075",
+      "name": "Pull Received Lines",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "keep": "lastItems"
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000076",
+      "name": "Keep Last Received",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5e7f0000-0000-4000-8000-000000000077",
+              "name": "senderIp",
+              "value": "={{ ($json.value.match(/\\[(\\d{1,3}(?:\\.\\d{1,3}){3})\\]/) || [])[1] || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000078",
+      "name": "Extract Sender IP",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1540,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1f000000-0000-4000-8000-000000000079",
+              "leftValue": "={{ $json.senderIp }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-00000000007a",
+      "name": "Sender IP Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://ipqualityscore.com/api/json/ip/YOUR_API_KEY/{{ $('Extract Sender IP').item.json.senderIp }}?strictness=1",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-00000000007b",
+      "name": "IPQS Lookup",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=http://ip-api.com/json/{{ $('Extract Sender IP').item.json.senderIp }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-00000000007c",
+      "name": "IP-API Lookup",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2200,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-0000-4000-8000-00000000007d",
+      "name": "No IP Path",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2420,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1f000000-0000-4000-8000-00000000007e",
+              "leftValue": "={{ Object.keys($('Normalize Headers').item.json.headers).filter(k => k.toLowerCase() === 'authentication-results') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-00000000007f",
+      "name": "Auth-Results Present?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Return one item per 'authentication-results' header line.\nconst h = $('Normalize Headers').item.json.headers || {};\nconst out = [];\nfor (const [k, v] of Object.entries(h)) {\n  if (k.toLowerCase() !== 'authentication-results') continue;\n  for (const line of [].concat(v)) out.push({ json: { value: String(line) } });\n}\nreturn out;"
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000080",
+      "name": "Pull Auth-Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5e7f0000-0000-4000-8000-000000000081",
+              "name": "spf",
+              "value": "={{ /spf=pass/i.test($json.value) ? 'pass' : /spf=fail/i.test($json.value) ? 'fail' : 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "5e7f0000-0000-4000-8000-000000000082",
+              "name": "dkim",
+              "value": "={{ /dkim=pass/i.test($json.value) ? 'pass' : 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "5e7f0000-0000-4000-8000-000000000083",
+              "name": "dmarc",
+              "value": "={{ /dmarc=pass/i.test($json.value) ? 'pass' : 'unknown' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000084",
+      "name": "Parse Auth Values",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3080,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5e7f0000-0000-4000-8000-000000000085",
+              "name": "auth",
+              "value": "={{ { spf: $json.spf, dkim: $json.dkim, dmarc: $json.dmarc } }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000086",
+      "name": "Shape Combined Output",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1f000000-0000-4000-8000-000000000087",
+              "leftValue": "={{ Object.keys($('Normalize Headers').item.json.headers).filter(k => k.toLowerCase() === 'received-spf') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000088",
+      "name": "SPF Present?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Return one item per 'received-spf' header line.\nconst h = $('Normalize Headers').item.json.headers || {};\nconst out = [];\nfor (const [k, v] of Object.entries(h)) {\n  if (k.toLowerCase() !== 'received-spf') continue;\n  for (const line of [].concat(v)) out.push({ json: { value: String(line) } });\n}\nreturn out;"
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000089",
+      "name": "Pull SPF",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3740,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-00000000008a",
+      "name": "Aggregate SPF",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        3960,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5e7f0000-0000-4000-8000-00000000008b",
+              "name": "spf",
+              "value": "={{ /pass/i.test($json.data.at(-1).value) ? 'pass' : 'unknown' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-00000000008c",
+      "name": "SPF Value",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4180,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5e7f0000-0000-4000-8000-00000000008d",
+              "name": "spf",
+              "value": "not found",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-00000000008e",
+      "name": "SPF Missing",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1f000000-0000-4000-8000-00000000008f",
+              "leftValue": "={{ Object.keys($('Normalize Headers').item.json.headers).filter(k => k.toLowerCase() === 'dkim-signature') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000090",
+      "name": "DKIM Present?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4620,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5e7f0000-0000-4000-8000-000000000091",
+              "name": "dkim",
+              "value": "found",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000092",
+      "name": "DKIM Found",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4840,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5e7f0000-0000-4000-8000-000000000093",
+              "name": "dkim",
+              "value": "not found",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000094",
+      "name": "DKIM Missing",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        5060,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1f000000-0000-4000-8000-000000000095",
+              "leftValue": "={{ Object.keys($('Normalize Headers').item.json.headers).filter(k => k.toLowerCase() === 'dmarc') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000096",
+      "name": "DMARC Present?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Return one item per 'dmarc' header line.\nconst h = $('Normalize Headers').item.json.headers || {};\nconst out = [];\nfor (const [k, v] of Object.entries(h)) {\n  if (k.toLowerCase() !== 'dmarc') continue;\n  for (const line of [].concat(v)) out.push({ json: { value: String(line) } });\n}\nreturn out;"
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000097",
+      "name": "Pull DMARC",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5500,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5e7f0000-0000-4000-8000-000000000098",
+              "name": "dmarc",
+              "value": "={{ /pass/i.test($json.value) ? 'pass' : 'unknown' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000099",
+      "name": "DMARC Value",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        5720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5e7f0000-0000-4000-8000-00000000009a",
+              "name": "dmarc",
+              "value": "not found",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-00000000009b",
+      "name": "DMARC Missing",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        5940,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "id": "a1b2c3d4-0000-4000-8000-00000000009c",
+      "name": "Merge Checks",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        6160,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-00000000009d",
+      "name": "Collect Checks",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        6380,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5e7f0000-0000-4000-8000-00000000009e",
+              "name": "auth",
+              "value": "={{ { spf: $json.data[0].spf, dkim: $json.data[1].dkim, dmarc: $json.data[2].dmarc } }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-00000000009f",
+      "name": "Shape Individual Output",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        6600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": []
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-0000000000a0",
+      "name": "Final Output",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        6820,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-0000000000a1",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        7040,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Set Headers From Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Headers From Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Headers From Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Headers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Headers From Gmail": {
+      "main": [
+        [
+          {
+            "node": "Normalize Headers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Headers": {
+      "main": [
+        [
+          {
+            "node": "Pull Received Lines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pull Received Lines": {
+      "main": [
+        [
+          {
+            "node": "Keep Last Received",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep Last Received": {
+      "main": [
+        [
+          {
+            "node": "Extract Sender IP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Sender IP": {
+      "main": [
+        [
+          {
+            "node": "Sender IP Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sender IP Found?": {
+      "main": [
+        [
+          {
+            "node": "IPQS Lookup",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No IP Path",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IPQS Lookup": {
+      "main": [
+        [
+          {
+            "node": "IP-API Lookup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IP-API Lookup": {
+      "main": [
+        [
+          {
+            "node": "Auth-Results Present?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No IP Path": {
+      "main": [
+        [
+          {
+            "node": "Auth-Results Present?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth-Results Present?": {
+      "main": [
+        [
+          {
+            "node": "Pull Auth-Results",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "SPF Present?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "DKIM Present?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "DMARC Present?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pull Auth-Results": {
+      "main": [
+        [
+          {
+            "node": "Parse Auth Values",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Auth Values": {
+      "main": [
+        [
+          {
+            "node": "Shape Combined Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape Combined Output": {
+      "main": [
+        [
+          {
+            "node": "Final Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SPF Present?": {
+      "main": [
+        [
+          {
+            "node": "Pull SPF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "SPF Missing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pull SPF": {
+      "main": [
+        [
+          {
+            "node": "Aggregate SPF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate SPF": {
+      "main": [
+        [
+          {
+            "node": "SPF Value",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SPF Value": {
+      "main": [
+        [
+          {
+            "node": "Merge Checks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SPF Missing": {
+      "main": [
+        [
+          {
+            "node": "Merge Checks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DKIM Present?": {
+      "main": [
+        [
+          {
+            "node": "DKIM Found",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "DKIM Missing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DKIM Found": {
+      "main": [
+        [
+          {
+            "node": "Merge Checks",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "DKIM Missing": {
+      "main": [
+        [
+          {
+            "node": "Merge Checks",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "DMARC Present?": {
+      "main": [
+        [
+          {
+            "node": "Pull DMARC",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "DMARC Missing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pull DMARC": {
+      "main": [
+        [
+          {
+            "node": "DMARC Value",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DMARC Value": {
+      "main": [
+        [
+          {
+            "node": "Merge Checks",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "DMARC Missing": {
+      "main": [
+        [
+          {
+            "node": "Merge Checks",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge Checks": {
+      "main": [
+        [
+          {
+            "node": "Collect Checks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Checks": {
+      "main": [
+        [
+          {
+            "node": "Shape Individual Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape Individual Output": {
+      "main": [
+        [
+          {
+            "node": "Final Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final Output": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "fixture": "01-sequential.json",
+  "profile": "../test-profile.json",
+  "prices": "../test-prices.json",
+  "options": {
+    "assumedItems": 1
+  },
+  "time": {
+    "min": 300,
+    "max": 3000,
+    "criticalPath": [
+      "Manual Trigger",
+      "Set Fields",
+      "Format Text",
+      "Add Timestamp",
+      "Final Code"
+    ],
+    "minPath": [
+      "Manual Trigger",
+      "Set Fields",
+      "Format Text",
+      "Add Timestamp",
+      "Final Code"
+    ],
+    "unknownNodes": [],
+    "incomplete": false,
+    "flags": {
+      "Format Text": [
+        "disabled"
+      ]
+    }
+  },
+  "cost": {
+    "min": 0,
+    "max": 0,
+    "unknownNodes": [],
+    "incomplete": false,
+    "flags": {
+      "Format Text": [
+        "disabled"
+      ]
+    }
+  },
+  "_calc": "Sequential = sum. Manual Trigger 0/0 + Set Fields 100/1000 + Format Text DISABLED 0/0 + Add Timestamp 100/1000 + Final Code 100/1000 = min 300, max 3000. Disabled node stays on the path but adds 0. Cost: all built-ins are free = $0."
+}

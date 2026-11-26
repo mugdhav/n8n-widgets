@@ -1,0 +1,34 @@
+{
+  "fixture": "12-gmail-send.json",
+  "profile": "../test-profile.json",
+  "prices": "../test-prices.json",
+  "options": {
+    "assumedItems": 1
+  },
+  "time": {
+    "min": 100,
+    "max": 1000,
+    "criticalPath": [
+      "Manual Trigger",
+      "Send Report"
+    ],
+    "minPath": [
+      "Manual Trigger",
+      "Send Report"
+    ],
+    "unknownNodes": [],
+    "incomplete": false
+  },
+  "cost": {
+    "min": 0,
+    "max": 0,
+    "unknownNodes": [],
+    "incomplete": false,
+    "flags": {
+      "Send Report": [
+        "plan-based"
+      ]
+    }
+  },
+  "_calc": "Time: Gmail 100/1000. Cost: n8n-nodes-base.gmail (credential type gmailOAuth2) is planBased -> contributes 0 to the numeric total but is flagged plan-based (UI shows \"plan-based\", never \"$0\"). Not unknown, not incomplete."
+}

@@ -1,0 +1,39 @@
+{
+  "fixture": "04-http-retries.json",
+  "profile": "../test-profile.json",
+  "prices": "../test-prices.json",
+  "options": {
+    "assumedItems": 1
+  },
+  "time": {
+    "min": 400,
+    "max": 33000,
+    "criticalPath": [
+      "Manual Trigger",
+      "Fetch Data",
+      "Keep Fields"
+    ],
+    "minPath": [
+      "Manual Trigger",
+      "Fetch Data",
+      "Keep Fields"
+    ],
+    "unknownNodes": [],
+    "incomplete": false
+  },
+  "cost": {
+    "min": 0,
+    "max": 0,
+    "unknownNodes": [
+      "Fetch Data"
+    ],
+    "incomplete": true,
+    "flags": {
+      "Fetch Data": [
+        "unknown-host",
+        "unknown-price"
+      ]
+    }
+  },
+  "_calc": "Fetch Data HTTP: min 300; max = timeout 10000 x maxTries 3 + waitBetweenTries 1000 x (3-1) = 30000 + 2000 = 32000. Total = 0 + 300/32000 + Keep Fields 100/1000 = min 400, max 33000. Cost: host api.example.com has no price entry -> excluded, listed, incomplete = true; remaining nodes are free = $0."
+}

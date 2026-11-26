@@ -1,0 +1,32 @@
+{
+  "fixture": "05-if-branches.json",
+  "profile": "../test-profile.json",
+  "prices": "../test-prices.json",
+  "options": {
+    "assumedItems": 1
+  },
+  "time": {
+    "min": 200,
+    "max": 16000,
+    "criticalPath": [
+      "Manual Trigger",
+      "Check Score",
+      "Pause 5s",
+      "Score IP"
+    ],
+    "minPath": [
+      "Manual Trigger",
+      "Check Score",
+      "Log Low Score"
+    ],
+    "unknownNodes": [],
+    "incomplete": false
+  },
+  "cost": {
+    "min": 0,
+    "max": 0.001,
+    "unknownNodes": [],
+    "incomplete": false
+  },
+  "_calc": "Pause 5s is Wait typeVersion 1.1 with parameters {} -> version defaults resume timeInterval, amount 5, unit seconds = 5000/5000. Score IP HTTP, no timeout, no retry: min 300, max 10000 (httpDefaultTimeoutMs) x 1 = 10000. True branch (output 0) = 5000+300 / 5000+10000 = 5300/15000. False branch (output 1) = Log Low Score 100/1000. IF: min takes the shortest branch, max the longest: Check Score 100 + min(5300, 100) = 200; 1000 + max(15000, 1000) = 16000. Cost: true branch has Score IP on host ipqualityscore.com = $0.001 x 1 item; false branch $0. min = $0, max = $0.001."
+}

@@ -1,0 +1,33 @@
+{
+  "fixture": "06-switch-3.json",
+  "profile": "../test-profile.json",
+  "prices": "../test-prices.json",
+  "options": {
+    "assumedItems": 1
+  },
+  "time": {
+    "min": 200,
+    "max": 4000,
+    "criticalPath": [
+      "Manual Trigger",
+      "Route",
+      "Case C1",
+      "Case C2",
+      "Case C3"
+    ],
+    "minPath": [
+      "Manual Trigger",
+      "Route",
+      "Case A"
+    ],
+    "unknownNodes": [],
+    "incomplete": false
+  },
+  "cost": {
+    "min": 0,
+    "max": 0,
+    "unknownNodes": [],
+    "incomplete": false
+  },
+  "_calc": "Switch outputs: 0 -> Case A (100/1000); 1 -> Case B1, Case B2 (200/2000); 2 -> Case C1, C2, C3 (300/3000). Exclusive branches: min = Route 100 + 100 = 200; max = Route 1000 + 3000 = 4000."
+}

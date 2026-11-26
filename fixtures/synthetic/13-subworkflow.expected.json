@@ -1,0 +1,70 @@
+{
+  "fixture": "13-subworkflow.json",
+  "profile": "../test-profile.json",
+  "prices": "../test-prices.json",
+  "options": {
+    "assumedItems": 1,
+    "subworkflows": {
+      "fixture-13b": "13b-child.json"
+    }
+  },
+  "time": {
+    "min": 2300,
+    "max": 5000,
+    "criticalPath": [
+      "Manual Trigger",
+      "Run Child",
+      "Use Result"
+    ],
+    "minPath": [
+      "Manual Trigger",
+      "Run Child",
+      "Use Result"
+    ],
+    "unknownNodes": [],
+    "incomplete": false
+  },
+  "cost": {
+    "min": 0,
+    "max": 0,
+    "unknownNodes": [],
+    "incomplete": false
+  },
+  "_variants": {
+    "withoutResolver": {
+      "options": {
+        "assumedItems": 1
+      },
+      "time": {
+        "min": 300,
+        "max": 3000,
+        "criticalPath": [
+          "Manual Trigger",
+          "Run Child",
+          "Use Result"
+        ],
+        "minPath": [
+          "Manual Trigger",
+          "Run Child",
+          "Use Result"
+        ],
+        "unknownNodes": [
+          "Run Child"
+        ],
+        "incomplete": false,
+        "flags": {
+          "Run Child": [
+            "subworkflow-unresolved"
+          ]
+        }
+      },
+      "cost": {
+        "min": 0,
+        "max": 0,
+        "unknownNodes": [],
+        "incomplete": false
+      }
+    }
+  },
+  "_calc": "Child fixture-13b = trigger 0 + Child Wait 2s exact 2000 + Child Result 100/1000 = 2100/3000. Run Child = own 100/1000 + child 2100/3000 = 2200/4000. Total = 0 + 2200/4000 + Use Result 100/1000 = 2300/5000. Paths list parent nodes only. Variant without resolver: Run Child own floor only 100/1000, flagged subworkflow-unresolved, listed -> 300/3000. Cost $0 (all free)."
+}

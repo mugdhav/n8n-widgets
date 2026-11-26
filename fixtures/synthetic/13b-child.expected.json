@@ -1,0 +1,31 @@
+{
+  "fixture": "13b-child.json",
+  "profile": "../test-profile.json",
+  "prices": "../test-prices.json",
+  "options": {
+    "assumedItems": 1
+  },
+  "time": {
+    "min": 2100,
+    "max": 3000,
+    "criticalPath": [
+      "When Executed by Another Workflow",
+      "Child Wait 2s",
+      "Child Result"
+    ],
+    "minPath": [
+      "When Executed by Another Workflow",
+      "Child Wait 2s",
+      "Child Result"
+    ],
+    "unknownNodes": [],
+    "incomplete": false
+  },
+  "cost": {
+    "min": 0,
+    "max": 0,
+    "unknownNodes": [],
+    "incomplete": false
+  },
+  "_calc": "Execute Workflow Trigger 0 + Child Wait 2s exact 2000/2000 + Child Result 100/1000 = 2100/3000."
+}

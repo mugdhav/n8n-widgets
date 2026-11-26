@@ -1,0 +1,43 @@
+{
+  "fixture": "3100-lookalike-landing-page-review.json",
+  "profile": "../test-profile.json",
+  "prices": "../test-prices.json",
+  "options": {
+    "assumedItems": 1
+  },
+  "time": {
+    "min": 800,
+    "max": 40000,
+    "criticalPath": [
+      "Page URL Form",
+      "Fetch Page",
+      "Review Agent"
+    ],
+    "minPath": [
+      "Page URL Form",
+      "Fetch Page",
+      "Review Agent"
+    ],
+    "unknownNodes": [],
+    "incomplete": false
+  },
+  "cost": {
+    "min": 0.000128,
+    "max": 0.008318,
+    "unknownNodes": [
+      "Fetch Page"
+    ],
+    "incomplete": true,
+    "flags": {
+      "Fetch Page": [
+        "unknown-host",
+        "unknown-price"
+      ],
+      "Review Agent": [
+        "static-text-only",
+        "approximate"
+      ]
+    }
+  },
+  "_calc": "Time: formTrigger 0 + Fetch Page HTTP min 300 / max default timeout 10000 x 1 + Review Agent 500/30000 = 800/40000. Cost: Fetch Page URL is an expression -> host unknown -> excluded, listed, incomplete. Review Agent text starts with \"=\" and contains {{ $json.data }}: static part = text minus the leading \"=\" and minus every {{ }} segment = 475 chars; plus systemMessage \"You are a helpful assistant\" 27 chars = 502 chars -> ceil(502/4) = ceil(125.5) = 126 tokens, flagged static-text-only. Model gpt-4o-mini, options {} -> no maxTokens -> settings.defaultMaxOutputTokens 4096. min = 126 x 1e-6 + 1 x 2e-6 = $0.000128. max = 0.000126 + 4096 x 2e-6 = 0.000126 + 0.008192 = $0.008318."
+}

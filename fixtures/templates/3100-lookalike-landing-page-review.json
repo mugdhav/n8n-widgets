@@ -1,0 +1,130 @@
+{
+  "id": "lookalike-3100",
+  "name": "Landing page review with an AI agent (look-alike of template 3100)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Landing page review",
+        "formDescription": "Paste a landing page address to get a short review.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Page URL",
+              "placeholder": "https://example.com",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000069",
+      "name": "Page URL Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "f0000000-0000-4000-8000-000000000068"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json['Page URL'] }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-00000000006a",
+      "name": "Fetch Page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Act as a conversion specialist reviewing a single product landing page. First, write a short, honest critique of what a first-time visitor sees: the headline, the main offer, the proof, and the call to action. Then give eight concrete changes ranked by expected impact. For each change, say what to edit, where on the page, and why it should help. Prefer specific rewrites over general advice, keep the language plain, and skip anything that needs a redesign.\n\nPage content:\n{{ $json.data }}",
+        "options": {
+          "systemMessage": "You are a helpful assistant",
+          "enableStreaming": false
+        }
+      },
+      "id": "a1b2c3d4-0000-4000-8000-00000000006b",
+      "name": "Review Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-00000000006c",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        0
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "fake-id",
+          "name": "Example name"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Page URL Form": {
+      "main": [
+        [
+          {
+            "node": "Fetch Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Page": {
+      "main": [
+        [
+          {
+            "node": "Review Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Review Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

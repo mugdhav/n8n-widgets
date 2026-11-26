@@ -1,0 +1,47 @@
+{
+  "fixture": "08-unknown-node.json",
+  "profile": "../test-profile.json",
+  "prices": "../test-prices.json",
+  "options": {
+    "assumedItems": 1
+  },
+  "time": {
+    "min": 300,
+    "max": 3000,
+    "criticalPath": [
+      "Manual Trigger",
+      "Prepare Input",
+      "Acme Transform",
+      "Wrap Up"
+    ],
+    "minPath": [
+      "Manual Trigger",
+      "Prepare Input",
+      "Acme Transform",
+      "Wrap Up"
+    ],
+    "unknownNodes": [
+      "Acme Transform"
+    ],
+    "incomplete": false,
+    "flags": {
+      "Acme Transform": [
+        "unknown-type"
+      ]
+    }
+  },
+  "cost": {
+    "min": 0,
+    "max": 0,
+    "unknownNodes": [
+      "Acme Transform"
+    ],
+    "incomplete": true,
+    "flags": {
+      "Acme Transform": [
+        "unknown-price"
+      ]
+    }
+  },
+  "_calc": "Acme Transform (n8n-nodes-acme.acmeTransform) is not in the profile -> unknownTypeFloor 100/1000, flagged unknown-type and listed. Total = 0 + 100 + 100 + 100 = 300 min; 3000 max. Time is NOT incomplete (default floor used, nothing excluded). Cost: no price entry -> excluded, listed, incomplete = true; others free = $0."
+}

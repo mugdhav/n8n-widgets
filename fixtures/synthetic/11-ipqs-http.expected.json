@@ -1,0 +1,31 @@
+{
+  "fixture": "11-ipqs-http.json",
+  "profile": "../test-profile.json",
+  "prices": "../test-prices.json",
+  "options": {
+    "assumedItems": 1
+  },
+  "time": {
+    "min": 400,
+    "max": 11500,
+    "criticalPath": [
+      "Manual Trigger",
+      "IPQS Check",
+      "Read Score"
+    ],
+    "minPath": [
+      "Manual Trigger",
+      "IPQS Check",
+      "Read Score"
+    ],
+    "unknownNodes": [],
+    "incomplete": false
+  },
+  "cost": {
+    "min": 0.001,
+    "max": 0.002,
+    "unknownNodes": [],
+    "incomplete": false
+  },
+  "_calc": "IPQS Check HTTP: min 300; max = timeout 5000 x maxTries 2 + waitBetweenTries 500 x 1 = 10500. Total = 0 + 300/10500 + Read Score 100/1000 = 400/11500. Cost: host ipqualityscore.com $0.001/call x 1 item. Retries raise only max: min = $0.001, max = $0.001 x maxTries 2 = $0.002."
+}
