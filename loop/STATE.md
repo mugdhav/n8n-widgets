@@ -4,9 +4,9 @@ Last updated: 2026-11-26
 
 ## Current
 - Wave: 1
-- In progress: W2-B
+- In progress: none (wave 2 complete except W2-F)
 - Blocked: –
-- Paused for usage limit: no
+- Paused for usage limit: YES, 96% at 22:37; resumes after the 23:30 reset with W2-F
 
 ## Iteration protocol (what each `/loop` firing does)
 1. Read `loop/usage.json` (`used_percentage`, `resets_at` epoch s).
@@ -36,3 +36,4 @@ Last updated: 2026-11-26
 - Open (W2-C), for GATE-1 / v2: default model missing from JSON → unknown-price; n8n Cloud "Gateway credits" LLM billing is not detected; first attached model wins for agents with fallbacks.
 - 2026-11-26: W2-D merged: playground reuses extension Pill/Panel in a shadow root; placeholder time metric until W2-F. 190 tests. Usage 87%, so no new wave before the 23:30 reset.
 - 2026-11-26: W2-A merged: time metric with assumed seed floors (HTTP default timeout 5 min max). 239 tests pass, 2 skipped, 2 todo; follow-ups folded into W2-F. Usage 92%.
+- 2026-11-26: W2-B merged: cost metric. 292 tests pass, 4 skipped, 2 todo. Paused at 96% usage.
