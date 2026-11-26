@@ -13,7 +13,9 @@ subNodeNames(graph: WorkflowGraph): Set<string>
 estimate(workflow: N8nWorkflow, metrics: Metric[], options?: EstimateOptions): EstimateResult
 resolveLayered<T>(table: LayeredTable<T>, nodeName: string, key: string): Resolved<T> | undefined
 isExpression(v: unknown): v is string
-NODE_TYPES   // splitInBatches, if, switch, executeWorkflow, stickyNote type ids
+NODE_TYPES   // splitInBatches, if, switch, executeWorkflow, stickyNote, merge, executeWorkflowTrigger type ids
+TRIGGER_TYPES
+isTriggerType(type: string): boolean
 UNKNOWN_FLAGS
 ```
 
@@ -37,11 +39,19 @@ UNKNOWN_FLAGS
 
 - A Merge waits for all its inputs, and the longest path models that. When a Merge follows an IF, the min goes through the shorter branch.
 - IF has 2 outputs. Switch has `max(wired outputs, rules.values.length + fallback "extra", numberOutputs)`.
-- Workflow `min` / `max` is the max over all roots (every root is treated as a parallel start). Then `metric.perRun` is added once.
-- `criticalPath` / `minPath` follow the choices made by the DP from the best root. For a loop, the path is the loop body, then the done branch.
+- `criticalPath` / `minPath` follow the choices made by the DP from the chosen root (see Triggers). For a loop, the path is the loop body, then the done branch.
+
+### Triggers (alternative starts)
+n8n runs one trigger per execution, so trigger roots are alternatives, not parallel starts.
+- A root is a trigger if its type ends with `Trigger` (case-insensitive) or is in `TRIGGER_TYPES`: `n8n-nodes-base.webhook`, `formTrigger`, `manualTrigger`, `scheduleTrigger`, `executeWorkflowTrigger`, `@n8n/n8n-nodes-langchain.chatTrigger`, `mcpTrigger`, and the legacy `n8n-nodes-base.start`.
+- With at least one trigger: workflow `max` = max over triggers of R_max, `min` = min over triggers of R_min. `criticalPath` starts at the longest trigger chain, `minPath` at the shortest.
+- Nodes that no trigger reaches (stray roots and everything only they feed) still appear in `perNode`, with the note `not connected to a trigger`. They are left out of the totals, item counts, `unknownNodes` and `incomplete`.
+- When the workflow runs as a sub-workflow, only its `executeWorkflowTrigger` (or `start`) roots count as starts if it has any. A manual trigger next to it is then treated as not connected.
+- With no trigger root, every root is a parallel start: `min` and `max` are both the max over all roots (the earlier behaviour).
+- Then `metric.perRun` is added once.
 
 ### Items (`ctx.items`, always ≥ 1)
-Root items come from `pinData[root].length`, otherwise from `options.assumedItems ?? 1`. A node outputs its pinned count if it has pinned data; otherwise it passes its input through. A node's input is the min/max over its incoming edges. Item counts are not summed at a Merge. The loop output of splitInBatches carries `min(batchSize, items)`. `executeOnce` nodes get 1 item.
+Root items come from `pinData[root].length`, otherwise from `options.assumedItems ?? 1`. A node outputs its pinned count if it has pinned data; otherwise it passes its input through. A node's input is the min/max over its incoming edges. A Merge (`n8n-nodes-base.merge`) in append mode outputs every input's items one after another, so its input max is the **sum** of the incoming max counts and its min is the largest incoming min. Append mode means `parameters.mode` is `"append"` or missing: `mode` defaults to `append` in every Merge version (n8n source `Merge/v1/MergeV1.node.ts`, `Merge/v2/MergeV2.node.ts`, `Merge/v3/actions/mode/index.ts`, all `default: 'append'`). Other modes (combine, chooseBranch, ...) use the plain min/max rule. The loop output of splitInBatches carries `min(batchSize, items)`. `executeOnce` nodes get 1 item.
 
 ### Loops
 For a back-edge `B → S` where `S` is `n8n-nodes-base.splitInBatches`, the body is every node reachable from S's loop output (v3: output 1; v1/v2: output 0) that can reach `B`. This includes the bodies of nested loops. Body nodes run `ceil(itemsInto(S) / batchSize)` times, and the counts multiply for nested loops. `S` itself is counted once.
@@ -54,6 +64,7 @@ For a back-edge `B → S` where `S` is `n8n-nodes-base.splitInBatches`, the body
 ### Sub-workflows (`n8n-nodes-base.executeWorkflow`)
 - The target is `parameters.workflowId`, either a string or a resource locator `{ value }`. When `source: "parameter"`, the engine parses `workflowJson` instead.
 - The child workflow is estimated recursively with the same metrics and options. Its path min/max (**without** its `perRun`) is added to the node's value. When `mode: "each"`, that amount is multiplied by the item count.
+- Fire-and-forget: when "Wait For Sub-Workflow Completion" is off (`parameters.options.waitForSubWorkflow === false`; a top-level `parameters.waitForSubWorkflow === false` is accepted too), the child is not estimated or added. The node keeps its own value and gets the note `sub-workflow not awaited`. Source: n8n `ExecuteWorkflow/ExecuteWorkflow/ExecuteWorkflow.node.ts` declares `waitForSubWorkflow` inside the `options` collection (default `true`, versions 1 to 1.4). See also the [Execute Sub-workflow docs](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.executeworkflow), "Node options".
 - If the child result is `incomplete`, the parent is marked `incomplete` too. The child's `unknownNodes` are not passed up.
 - If the id is already on the call stack, the node gets the flag `cycle`. Depth beyond `maxDepth` (default 5), a missing resolver, an expression id, or a target that cannot be resolved all give the flag `subworkflow-unresolved`. In each of these cases the sub-workflow contributes 0.
 

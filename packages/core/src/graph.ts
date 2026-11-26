@@ -22,7 +22,31 @@ export const NODE_TYPES = {
   switch: "n8n-nodes-base.switch",
   executeWorkflow: "n8n-nodes-base.executeWorkflow",
   stickyNote: "n8n-nodes-base.stickyNote",
+  merge: "n8n-nodes-base.merge",
+  executeWorkflowTrigger: "n8n-nodes-base.executeWorkflowTrigger",
 } as const;
+
+/**
+ * Trigger node types that do not end in "Trigger" or that are listed for clarity.
+ * Any type whose name ends with "trigger" (case-insensitive) is also a trigger.
+ * `n8n-nodes-base.start` is the legacy start node (removed in n8n 2.0) used by
+ * older manual and sub-workflows.
+ */
+export const TRIGGER_TYPES: readonly string[] = [
+  "n8n-nodes-base.webhook",
+  "n8n-nodes-base.formTrigger",
+  "n8n-nodes-base.manualTrigger",
+  "n8n-nodes-base.scheduleTrigger",
+  NODE_TYPES.executeWorkflowTrigger,
+  "@n8n/n8n-nodes-langchain.chatTrigger",
+  "@n8n/n8n-nodes-langchain.mcpTrigger",
+  "n8n-nodes-base.start",
+];
+
+/** True if a node of this type starts an execution (n8n runs one trigger per execution). */
+export function isTriggerType(type: string): boolean {
+  return TRIGGER_TYPES.includes(type) || type.toLowerCase().endsWith("trigger");
+}
 
 export function buildGraph(workflow: N8nWorkflow): WorkflowGraph {
   const nodes = new Map<string, N8nNode>();
