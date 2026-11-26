@@ -4,7 +4,7 @@ Last updated: 2026-11-26
 
 ## Current
 - Wave: 1
-- In progress: W2-A, W2-B, W2-C, W2-D, W2-E
+- In progress: W2-A, W2-B, W2-D
 - Blocked: –
 - Paused for usage limit: no
 
@@ -32,3 +32,5 @@ Last updated: 2026-11-26
 - 2026-11-26: W1-C merged: WXT + Preact extension builds to packages/extension/.output/chrome-mv3; 86 tests. Owner to check at GATE-1: pill offsets in src/ui/App.tsx (guessed 240/16 px), visual match with the mockup, and "300ms" vs mockup "0.3s" row formatting.
 - 2026-11-26: Remote origin = https://github.com/mugdhav/n8n-widgets.git (owner approved), master pushed.
 - 2026-11-26: W1-D merged: 18 synthetic fixtures + 3 template fixtures with hand-computed expected outputs (semantics in fixtures/README.md). Known mismatch to reconcile after W2-E: fixtures treat several roots as parallel, W2-E makes triggers alternatives. The raw template 2677 contains a third-party IPQS key; it stays only in gitignored fixtures/local.
+- 2026-11-26: W2-E merged (several triggers = alternative starts; fire-and-forget sub-workflows; Merge append sums items). W2-C merged: detectProvider, which never reads node.credentials. Added free seed entries for switch/code/noOp/stickyNote. 179 tests.
+- Open (W2-C), for GATE-1 / v2: default model missing from JSON → unknown-price; n8n Cloud "Gateway credits" LLM billing is not detected; first attached model wins for agents with fallbacks.
