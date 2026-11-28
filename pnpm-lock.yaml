@@ -40,6 +40,9 @@ importers:
       '@n8n-est/core':
         specifier: workspace:*
         version: link:../core
+      '@n8n-est/cost':
+        specifier: workspace:*
+        version: link:../cost
       '@n8n-est/pricing':
         specifier: workspace:*
         version: link:../pricing

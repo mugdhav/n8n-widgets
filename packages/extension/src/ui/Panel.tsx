@@ -1,18 +1,31 @@
 // Author: Mugdha Vairagade
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import type { EstimateResult, Flag, MetricResult, NodeResult } from "@n8n-est/core";
+import { DEFAULT_FLOORS } from "@n8n-est/time";
+import {
+  buildEntry,
+  editTarget,
+  type EditScope,
+  type EditTarget,
+  type EditTargetOptions,
+  type RunLayers,
+} from "../estimator";
+import type { EntryFor, Metric } from "../storage";
 import { convertedMarker, nodeMarker } from "../lib/converted";
 import { formatMs, formatUsd } from "../lib/format";
 import { Money } from "./Pill";
 
 export type TabId = "time" | "cost";
-export type EditScope = "node" | "workflow" | "type";
+export type { EditScope };
 
 const SCOPES: { id: EditScope; label: string }[] = [
   { id: "node", label: "This node" },
   { id: "workflow", label: "This workflow" },
   { id: "type", label: "All of type" },
 ];
+
+/** Used when no layers are given (e.g. the playground): the editor reads the defaults. */
+const FALLBACK_LAYERS: RunLayers = { time: { default: DEFAULT_FLOORS }, cost: { default: {} } };
 
 /** Flags worth surfacing as a warning chip, with their short label. */
 const FLAG_LABELS: Partial<Record<Flag, string>> = {
@@ -27,21 +40,41 @@ const FLAG_LABELS: Partial<Record<Flag, string>> = {
   cycle: "cycle",
 };
 
+export interface SaveResult {
+  clamped: string[];
+}
+
 export interface PanelProps {
   estimate: EstimateResult;
   /** Optional row order; defaults to perNode key order. */
   rowOrder?: string[];
   onClose: () => void;
+  /** The layers behind `estimate`; the editor reads current values from them. */
+  layers?: RunLayers;
+  /** Store an override. Absent: Save and Reset are disabled. */
+  onSave?: (t: EditTarget, scope: EditScope, entry: EntryFor[Metric]) => Promise<SaveResult>;
+  /** Remove the override at `scope`. */
+  onReset?: (t: EditTarget, scope: EditScope) => Promise<void>;
+  editOptions?: EditTargetOptions;
+  /** "Show node badges"; uncontrolled when absent. */
+  badges?: boolean;
+  onBadgesChange?: (on: boolean) => void;
+}
+
+interface Message {
+  kind: "info" | "error";
+  text: string;
 }
 
 function fmt(tab: TabId, value: number, floor = false): string {
   return tab === "time" ? formatMs(value, { floor }) : formatUsd(value, { floor });
 }
 
-/** Chip text for a row's value source. `fromParam` rules show as "param". */
+/** Chip text for a row's value source: the resolved layer, or "param" for a default `fromParam` rule. */
 export function sourceChip(n: NodeResult): string {
-  if (n.rule === "fromParam") return "param";
-  return n.source ?? "default";
+  const source = n.source ?? "default";
+  if (n.rule === "fromParam" && source === "default") return "param";
+  return source;
 }
 
 function loopsLabel(m: MetricResult): string {
@@ -56,33 +89,93 @@ function loopsLabel(m: MetricResult): string {
   return `×${runs}${assumed ? " (assumed)" : ""}`;
 }
 
-export function Panel({ estimate, rowOrder, onClose }: PanelProps) {
+function initialDraft(t: EditTarget): Record<string, string> {
+  return Object.fromEntries(t.fields.map((f) => [f.field, f.value]));
+}
+
+export function Panel(props: PanelProps) {
+  const { estimate, rowOrder, onClose, onSave, onReset, editOptions } = props;
+  const layers = props.layers ?? FALLBACK_LAYERS;
   const [tab, setTab] = useState<TabId>("time");
   const [editing, setEditing] = useState<string | null>(null);
   const [scope, setScope] = useState<EditScope>("node");
-  const [draft, setDraft] = useState("");
-  const [badges, setBadges] = useState(true);
+  const [draft, setDraft] = useState<Record<string, string>>({});
+  const [ownBadges, setOwnBadges] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<Message | null>(null);
+  const [reinit, setReinit] = useState(false);
+  const badges = props.badges ?? ownBadges;
 
   const m = estimate[tab];
   const tabs = (["time", "cost"] as const).filter((t) => estimate[t]);
   const names = m ? (rowOrder ?? Object.keys(m.perNode)).filter((n) => m.perNode[n]) : [];
   const onMinPath = new Set(m?.minPath ?? []);
   const editNode = editing && m ? m.perNode[editing] : undefined;
+  const target = editNode ? editTarget(tab, editNode, layers, editOptions) : undefined;
   const totalMarker = tab === "cost" ? convertedMarker(m, "total") : undefined;
   const perRunMarker = tab === "cost" ? convertedMarker(m, "perRun") : undefined;
-  const seedOnly =m ? Object.values(m.perNode).some((n) => (n.source ?? "default") === "default") : false;
+  const seedOnly = m ? Object.values(m.perNode).some((n) => (n.source ?? "default") === "default") : false;
+
+  // After a save or reset the layers change: show the value the node now resolves to.
+  useEffect(() => {
+    if (reinit && target) {
+      setDraft(initialDraft(target));
+      setReinit(false);
+    }
+  }, [reinit, target]);
 
   function openEditor(name: string) {
     const n = m?.perNode[name];
     if (!n) return;
+    const t = editTarget(tab, n, layers, editOptions);
     setEditing(name);
-    setScope("node");
-    setDraft(String(n.min));
+    setScope(t.scopes[0] ?? "node");
+    setDraft(initialDraft(t));
+    setMessage(null);
   }
 
   function switchTab(t: TabId) {
     setTab(t);
     setEditing(null);
+    setMessage(null);
+  }
+
+  async function run(fn: () => Promise<string>) {
+    setBusy(true);
+    try {
+      setMessage({ kind: "info", text: await fn() });
+      setReinit(true);
+    } catch (e) {
+      setMessage({ kind: "error", text: (e as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function save() {
+    if (!target || !onSave) return;
+    const built = buildEntry(target, draft);
+    if (!built.ok) {
+      setMessage({ kind: "error", text: built.error });
+      return;
+    }
+    void run(async () => {
+      const res = await onSave(target, scope, built.entry);
+      return res.clamped.length > 0 ? `Saved, clamped to the allowed range: ${res.clamped.join("; ")}` : "Saved";
+    });
+  }
+
+  function reset() {
+    if (!target || !onReset) return;
+    void run(async () => {
+      await onReset(target, scope);
+      return "Reset";
+    });
+  }
+
+  function toggleBadges(on: boolean) {
+    setOwnBadges(on);
+    props.onBadgesChange?.(on);
   }
 
   return (
@@ -155,7 +248,7 @@ export function Panel({ estimate, rowOrder, onClose }: PanelProps) {
                           ⚠ {warn[0]}
                         </span>
                       )}
-                      {needsValue && <span class="set-value">set a value</span>}
+                      {needsValue && <span class="set-value">Set a value</span>}
                       {n.excluded ? (
                         <span class="row-value num">–</span>
                       ) : (
@@ -180,48 +273,19 @@ export function Panel({ estimate, rowOrder, onClose }: PanelProps) {
               )}
             </ul>
 
-            {editNode && (
-              <div class="edit-box">
-                <div class="edit-title">
-                  {tab === "time" ? "Edit floor" : "Edit price"}: {editNode.name}
-                </div>
-                <div class="segmented" role="radiogroup" aria-label="Scope">
-                  {SCOPES.map((s) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={scope === s.id}
-                      class={scope === s.id ? "seg active" : "seg"}
-                      onClick={() => setScope(s.id)}
-                    >
-                      {s.label}
-                    </button>
-                  ))}
-                </div>
-                <div class="edit-row">
-                  <label class="edit-label">
-                    {tab === "time" ? "Min" : "Price"}
-                    <input
-                      class="num"
-                      type="number"
-                      min="0"
-                      step={tab === "time" ? "1" : "any"}
-                      value={draft}
-                      onInput={(e) => setDraft((e.currentTarget as HTMLInputElement).value)}
-                    />
-                  </label>
-                  <span class="unit">{tab === "time" ? "ms" : (editNode.note ?? "$ / run")}</span>
-                  <span class="spacer" />
-                  {/* MOCK: Reset and Save do not persist yet (W3-C / W3-D). */}
-                  <button type="button" class="link-btn" onClick={() => setDraft(String(editNode.min))}>
-                    Reset
-                  </button>
-                  <button type="button" class="primary-btn" onClick={() => setEditing(null)}>
-                    Save
-                  </button>
-                </div>
-              </div>
+            {target && (
+              <EditBox
+                target={target}
+                draft={draft}
+                scope={scope}
+                busy={busy}
+                message={message}
+                canSave={!!onSave}
+                onDraft={(field, v) => setDraft({ ...draft, [field]: v })}
+                onScope={setScope}
+                onSave={save}
+                onReset={reset}
+              />
             )}
           </>
         )}
@@ -231,7 +295,7 @@ export function Panel({ estimate, rowOrder, onClose }: PanelProps) {
             <input
               type="checkbox"
               checked={badges}
-              onChange={(e) => setBadges((e.currentTarget as HTMLInputElement).checked)}
+              onChange={(e) => toggleBadges((e.currentTarget as HTMLInputElement).checked)}
             />
             Show node badges
           </label>
@@ -241,5 +305,83 @@ export function Panel({ estimate, rowOrder, onClose }: PanelProps) {
         </footer>
       </div>
     </section>
+  );
+}
+
+interface EditBoxProps {
+  target: EditTarget;
+  draft: Record<string, string>;
+  scope: EditScope;
+  busy: boolean;
+  message: Message | null;
+  canSave: boolean;
+  onDraft: (field: string, value: string) => void;
+  onScope: (s: EditScope) => void;
+  onSave: () => void;
+  onReset: () => void;
+}
+
+function EditBox({ target, draft, scope, busy, message, canSave, onDraft, onScope, onSave, onReset }: EditBoxProps) {
+  const time = target.metric === "time";
+  return (
+    <div class="edit-box">
+      <div class="edit-title">
+        {time ? "Edit floor" : "Edit price"}: {target.nodeName}
+      </div>
+      {target.isNew && <div class="edit-hint">No value of its own yet: set a value.</div>}
+      {target.hint && <div class="edit-hint">{target.hint}</div>}
+      <div class="segmented" role="radiogroup" aria-label="Scope">
+        {SCOPES.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            role="radio"
+            aria-checked={scope === s.id}
+            disabled={!target.scopes.includes(s.id)}
+            class={scope === s.id ? "seg active" : "seg"}
+            onClick={() => onScope(s.id)}
+          >
+            {s.label}
+          </button>
+        ))}
+      </div>
+      {target.fields.map((f) => {
+        const raw = draft[f.field] ?? "";
+        const n = Number(raw);
+        return (
+          <div class="edit-row" key={f.field}>
+            <label class="edit-label">
+              {time ? f.label : "$"}
+              <input
+                class="num"
+                type="number"
+                min="0"
+                step={time ? "1" : "any"}
+                value={raw}
+                onInput={(e) => onDraft(f.field, (e.currentTarget as HTMLInputElement).value)}
+              />
+            </label>
+            <span class="unit">
+              {time ? f.unit : f.unit.replace(/^\$ /, "")}
+              {time && raw.trim() !== "" && Number.isFinite(n) && <span class="unit-alt"> = {formatMs(n)}</span>}
+            </span>
+          </div>
+        );
+      })}
+      <div class="edit-row edit-actions">
+        <span class="spacer" />
+        <button type="button" class="link-btn" disabled={!canSave || busy} onClick={onReset}>
+          Reset
+        </button>
+        <button type="button" class="primary-btn" disabled={!canSave || busy} onClick={onSave}>
+          Save
+        </button>
+      </div>
+      {message && (
+        <div class={message.kind === "error" ? "edit-msg error" : "edit-msg"} role="status">
+          {message.text}
+        </div>
+      )}
+    </div>
   );
 }

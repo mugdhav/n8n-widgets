@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@n8n-est/core": "workspace:*",
+    "@n8n-est/cost": "workspace:*",
     "@n8n-est/pricing": "workspace:*",
     "@n8n-est/time": "workspace:*",
     "preact": "^10.29.8",

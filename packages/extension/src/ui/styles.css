@@ -355,3 +355,33 @@ button {
   font-size: 12px;
   text-align: right;
 }
+
+/* ---------- Edit box: messages and hints ---------- */
+.edit-row + .edit-row {
+  margin-top: 6px;
+}
+.edit-actions {
+  margin-top: 8px;
+}
+.edit-hint {
+  color: var(--est-muted);
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.unit-alt {
+  font-family: var(--est-mono);
+}
+.seg:disabled,
+.link-btn:disabled,
+.primary-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.edit-msg {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--est-muted);
+}
+.edit-msg.error {
+  color: var(--est-warn);
+}
