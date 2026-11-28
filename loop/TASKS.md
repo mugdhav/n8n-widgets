@@ -19,7 +19,8 @@ Plan: `C:\Users\lenovo\.claude\plans\temporal-doodling-treehouse-of-454df847-af8
 | W2-G | 2 | Display rules from docs/design.md "Units and currency": formatMs → seconds only; USD only; pricing schema gets `fxRates` {pair, rate, asOf, sourceUrl} (EUR→USD from an official reference rate, e.g. ECB); the cost Cloud floor converts EUR→USD and marks itself `converted` (new flag "converted-currency" + original amount); UI marks converted values with *, amber colour and a tooltip | extension/lib+ui, pricing, cost | W2-F2 | done | tests for format + conversion + marker |
 | W3-C1 | 3 | Panel edit box wired to storage (Save/Reset in 3 scopes), estimator controller with MockWorkflowSource, content script uses real metrics | extension | W3-D, W2-G | done | |
 | W5-prep | 3 | Playwright harness: Chromium + unpacked extension, persistent profile (gitignored), owner login script, playground smoke test | e2e | W2-F | done | smoke test passes |
-| GATE-1 | – | Owner (test environment only; the extension serves all n8n users): a test workspace to log in to once in a Playwright-launched Chromium, the n8n version it runs (recorded in TESTED_VERSIONS.md), and visual sign-off on the pill position | – | W2-* | doing | owner answers recorded in STATE.md |
+| GATE-1 | – | Owner (test environment only; the extension serves all n8n users): a test workspace to log in to once in a Playwright-launched Chromium, the n8n version it runs (recorded in TESTED_VERSIONS.md), and visual sign-off on the pill position | – | W2-* | done | owner answers recorded in STATE.md |
+| BUG-1 | 3 | Pill shows "≥ $1.00" for the mock workflow, but the engine cost is min $0, max $0.0015 (incomplete: HTTP api.example.com and Slack unpriced). Check the Pill cost formatting (likely formatUsd(0) or a wrong field). Also make the e2e canvas screenshot wait for the n8n canvas to render | extension/ui, e2e | – | todo | |
 | W3-A | 3 | Adapter saved-workflow path (public API) | extension | GATE-1 | todo | |
 | W3-B | 3 | Live-edit path (Pinia from `#app`, 300 ms debounce) | extension | GATE-1 | todo | |
 | W3-C | 3 | UI: pill, panel, click-to-edit 3 scopes, badges | extension/ui | W2-* | todo | |
@@ -27,7 +28,7 @@ Plan: `C:\Users\lenovo\.claude\plans\temporal-doodling-treehouse-of-454df847-af8
 | GATE-2 | – | Owner: GitHub Pages location for pricing JSON | – | – | todo | |
 | W4-A | 4 | Remote pricing fetch + fallback + "default changed" | pricing | GATE-2 | todo | offline test |
 | W4-B | 4 | Calibration from executions API | extension | W3-A | todo | |
-| W4-C | 4 | Docs, PRIVACY.md, TESTED_VERSIONS.md | docs | W3-* | todo | |
+| W4-C | 4 | Docs, PRIVACY.md, TESTED_VERSIONS.md | docs | W3-* | paused | |
 | W4-D | 4 | `docs/examples/` walkthroughs for 3 templates | docs | W2-D | done | |
 | W5 | 5 | E2E with Playwright (Chromium + unpacked extension, owner logs in once to the test workspace), GIF, benchmarks, code + security review, zip | all | W4-* | todo | acceptance criteria in both handoffs |
 

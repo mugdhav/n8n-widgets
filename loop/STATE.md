@@ -3,10 +3,10 @@
 Last updated: 2026-11-26
 
 ## Current
-- Wave: 1
-- In progress: W3-C1 (panel edit wiring), W5-prep (Playwright harness). Next: GATE-1 (owner logs in once in the Playwright browser)
+- Wave: 3
+- In progress: none. LOOP PAUSED by the owner on 2026-11-28 17:30 IST
 - Blocked: –
-- Paused for usage limit: no (resumed 23:35 after reset)
+- Paused for usage limit: no (owner pause, usage 16%)
 
 ## Iteration protocol (what each `/loop` firing does)
 1. Read `loop/usage.json` (`used_percentage`, `resets_at` epoch s).
@@ -46,3 +46,13 @@ Last updated: 2026-11-26
 - 2026-11-27: W3-D merged: override storage (sync, sharded, host-keyed, versioned) and options page. W4-D merged: root README and 3 template walkthroughs computed with the shipped defaults (20409: ≥0.0s / ∞, $0 plan-based; 3100: 0.8–360 s, $0.00002–0.0025, incomplete because of an unknown host; 2677: 0.0–600 s, $0 plan-based). 389 tests.
 - 2026-11-28: W5-prep merged: packages/e2e (Playwright). The playground smoke test passes (Wait 5 s fixture shows ≥ 5.0s). The live n8n tests wait for the owner's one-time login.
 - 2026-11-28: W3-C1 merged: estimator controller, panel edit box saves and resets in 3 scopes, content script runs real metrics on a mock workflow. 401 tests. GATE-1: owner logged in; n8n Cloud 2.49.8 recorded in docs/TESTED_VERSIONS.md.
+- 2026-11-28: GATE-1 passed. Owner logged in once (Playwright profile packages/e2e/.profile, gitignored). Live tests on n8n Cloud 2.49.8: on /home/workflows, no pill and no extension errors; on /workflow/new, the pill appears inside the shadow root within 3 s. Playground smoke test passes. 3 passed, 2 fixme (need W3-B live adapter).
+- 2026-11-28: BUG-1 found: the pill shows ≥ $1.00 for the mock workflow, but the engine says $0–$0.0015. Display bug.
+- 2026-11-28: W4-C (privacy / store listing / architecture docs) paused before writing anything. Notes for resuming: the manifest description says "Nothing leaves your browser", which conflicts with the planned pricing fetch; optional_host_permissions is https://*/*, so the policy must word it precisely.
+- 2026-11-28: Loop paused by the owner. Open owner decisions: pricing JSON location (proposed https://mugdhav.github.io/n8n-widgets/pricing.json on a gh-pages branch; makes the file public).
+
+## Resume here
+1. BUG-1 (pill cost display) and the e2e canvas wait.
+2. W3-B live adapter: read the workflow from the editor's Pinia store on n8n 2.49.8 (explore with Playwright and the logged-in profile), then un-fixme e2e tests 3 and 4.
+3. W3-A saved-workflow path (public API key entered by the owner on the options page), node badges (canvas selectors).
+4. W4-C docs, then GATE-2 (pricing location) → W4-A, W4-B calibration, W5.
