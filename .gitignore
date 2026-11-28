@@ -8,3 +8,8 @@ loop/usage.json
 .env*
 .claude/settings.local.json
 .claude/worktrees/
+# e2e: .profile holds the owner's n8n session cookies (sensitive). Never commit.
+packages/e2e/.profile/
+packages/e2e/artifacts/
+packages/e2e/test-results/
+packages/e2e/playwright-report/

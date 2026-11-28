@@ -1,0 +1,19 @@
+{
+  "name": "@n8n-est/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "author": "Mugdha Vairagade",
+  "license": "MIT",
+  "type": "module",
+  "description": "End-to-end tests: Playwright launches its own Chromium with the unpacked extension.",
+  "scripts": {
+    "install-browser": "playwright install chromium",
+    "login": "tsx src/login.ts",
+    "test": "playwright test",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "tsx": "^4.20.6"
+  }
+}
