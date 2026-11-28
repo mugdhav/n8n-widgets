@@ -1,6 +1,7 @@
 // Author: Mugdha Vairagade
 // Content script for n8n Cloud. Silent no-op unless the page is a workflow editor.
 // n8n is an SPA, so we watch the URL and mount / unmount as the user navigates.
+// The workflow comes from MockWorkflowSource until the live source lands (W3-B).
 import { render } from "preact";
 import { defineContentScript } from "wxt/utils/define-content-script";
 import type { ContentScriptContext } from "wxt/utils/content-script-context";
@@ -9,8 +10,11 @@ import {
   type ShadowRootContentScriptUi,
 } from "wxt/utils/content-script-ui/shadow-root";
 import { N8N_CLOUD_MATCH, isEditorUrl } from "../../lib/url";
-import { App } from "../../ui/App";
-import { MOCK_ESTIMATE, MOCK_ROW_ORDER } from "../../ui/mock";
+import { MockWorkflowSource, createEstimator, type Estimator } from "../../estimator";
+import { createOverrideStore } from "../../storage";
+import { chromeBackend } from "../../storage/chrome";
+import { LiveApp } from "../../ui/App";
+import { loadBadges, saveBadges } from "../../ui/prefs";
 import "../../ui/styles.css";
 
 /** Fallback URL poll interval for SPA navigation. */
@@ -34,6 +38,30 @@ function watchEditor(ctx: ContentScriptContext): void {
   let creating: Promise<ShadowRootContentScriptUi<HTMLElement>> | undefined;
   let mounted = false;
   let lastHref = "";
+  let estimator: Estimator | undefined;
+
+  async function mountApp(container: HTMLElement): Promise<void> {
+    const backend = chromeBackend();
+    const store = createOverrideStore(backend);
+    const host = location.host;
+    const est = createEstimator({ source: new MockWorkflowSource(), store, host });
+    estimator = est;
+    await store.touchHost(host).catch(() => undefined);
+    const badges = await loadBadges(backend.local, host).catch(() => true);
+    if (estimator !== est) return;
+    render(
+      <LiveApp
+        estimator={est}
+        editOptions={{ sourceUrl: `${location.protocol}//${host}/` }}
+        badges={badges}
+        onBadgesChange={(on) => {
+          saveBadges(backend.local, host, on).catch(() => undefined);
+        }}
+      />,
+      container,
+    );
+    await est.start();
+  }
 
   async function ensureUi(): Promise<ShadowRootContentScriptUi<HTMLElement>> {
     if (ui) return ui;
@@ -43,10 +71,12 @@ function watchEditor(ctx: ContentScriptContext): void {
       anchor: "body",
       append: "last",
       onMount(container) {
-        render(<App estimate={MOCK_ESTIMATE} rowOrder={MOCK_ROW_ORDER} />, container);
+        void mountApp(container).catch(() => undefined);
         return container;
       },
       onRemove(container) {
+        estimator?.stop();
+        estimator = undefined;
         if (container) render(null, container);
       },
     });

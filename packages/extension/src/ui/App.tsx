@@ -1,8 +1,9 @@
 // Author: Mugdha Vairagade
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import type { EstimateResult } from "@n8n-est/core";
+import { STORE_SCOPE, type EditTargetOptions, type Estimator, type EstimatorState } from "../estimator";
 import { Pill } from "./Pill";
-import { Panel } from "./Panel";
+import { Panel, type PanelProps } from "./Panel";
 
 /**
  * Pill placement. n8n's canvas zoom controls ("Fit", +, -, reset) sit at the bottom-left,
@@ -18,12 +19,10 @@ export const PANEL_OFFSET_LEFT_PX = 16;
 /** Pill height used to stack the panel above it. */
 export const PILL_HEIGHT_PX = 40;
 
-export interface AppProps {
-  estimate: EstimateResult;
-  rowOrder?: string[];
-}
+export type AppProps = { estimate: EstimateResult } & Omit<PanelProps, "estimate" | "onClose">;
 
-export function App({ estimate, rowOrder }: AppProps) {
+/** Pill plus panel for one estimate. */
+export function App({ estimate, ...panel }: AppProps) {
   const [open, setOpen] = useState(false);
   return (
     <div class="est-root">
@@ -35,7 +34,7 @@ export function App({ estimate, rowOrder }: AppProps) {
             bottom: `${PILL_OFFSET_BOTTOM_PX + PILL_HEIGHT_PX + PANEL_GAP_PX}px`,
           }}
         >
-          <Panel estimate={estimate} rowOrder={rowOrder} onClose={() => setOpen(false)} />
+          <Panel estimate={estimate} {...panel} onClose={() => setOpen(false)} />
         </div>
       )}
       <div
@@ -45,5 +44,44 @@ export function App({ estimate, rowOrder }: AppProps) {
         <Pill time={estimate.time} cost={estimate.cost} open={open} onToggle={() => setOpen(!open)} />
       </div>
     </div>
+  );
+}
+
+export interface LiveAppProps {
+  estimator: Estimator;
+  editOptions?: EditTargetOptions;
+  /** Initial "Show node badges" value. */
+  badges?: boolean;
+  onBadgesChange?: (on: boolean) => void;
+}
+
+/** App bound to an estimator: renders its latest result and routes edits to the store. */
+export function LiveApp({ estimator, editOptions, badges: initialBadges = true, onBadgesChange }: LiveAppProps) {
+  const [state, setState] = useState<EstimatorState>(estimator.getState());
+  const [badges, setBadges] = useState(initialBadges);
+  useEffect(() => {
+    setState(estimator.getState());
+    return estimator.subscribe(setState);
+  }, [estimator]);
+
+  // Nothing to show until the first estimate (silent on errors: never disturb the n8n page).
+  if (!state.result) return null;
+  return (
+    <App
+      estimate={state.result}
+      layers={state.layers}
+      editOptions={editOptions}
+      badges={badges}
+      onBadgesChange={(on) => {
+        setBadges(on);
+        onBadgesChange?.(on);
+      }}
+      onSave={(t, scope, entry) =>
+        estimator.save({ metric: t.metric, scope: STORE_SCOPE[scope], key: t.key, nodeName: t.nodeName, entry })
+      }
+      onReset={(t, scope) =>
+        estimator.reset({ metric: t.metric, scope: STORE_SCOPE[scope], key: t.key, nodeName: t.nodeName })
+      }
+    />
   );
 }
