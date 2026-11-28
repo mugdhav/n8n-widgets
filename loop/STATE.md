@@ -45,3 +45,4 @@ Last updated: 2026-11-26
 - 2026-11-27: W2-G merged: time shown in seconds; USD with conversion marker (ECB EUR/USD 1.0975, rate dated 2026-11-26); agent with an unpriced tool is incomplete. No fixture skips remain.
 - 2026-11-27: W3-D merged: override storage (sync, sharded, host-keyed, versioned) and options page. W4-D merged: root README and 3 template walkthroughs computed with the shipped defaults (20409: ≥0.0s / ∞, $0 plan-based; 3100: 0.8–360 s, $0.00002–0.0025, incomplete because of an unknown host; 2677: 0.0–600 s, $0 plan-based). 389 tests.
 - 2026-11-28: W5-prep merged: packages/e2e (Playwright). The playground smoke test passes (Wait 5 s fixture shows ≥ 5.0s). The live n8n tests wait for the owner's one-time login.
+- 2026-11-28: W3-C1 merged: estimator controller, panel edit box saves and resets in 3 scopes, content script runs real metrics on a mock workflow. 401 tests. GATE-1: owner logged in; n8n Cloud 2.49.8 recorded in docs/TESTED_VERSIONS.md.
