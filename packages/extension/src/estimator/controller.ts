@@ -5,16 +5,21 @@
 import type { EstimateResult, N8nWorkflow } from "@n8n-est/core";
 import type { EntryFor, Layers, Metric, OverrideStore, Scope } from "../storage";
 import { runEstimate, type RunOptions } from "./run";
-import type { WorkflowSource } from "./source";
+import type { Support } from "../adapter";
+import type { UnsupportedInfo, WorkflowSource } from "./source";
 
 export const DEBOUNCE_MS = 300;
 
 export interface EstimatorState {
-  status: "idle" | "loading" | "ready" | "empty" | "error";
+  status: "idle" | "loading" | "ready" | "empty" | "unsupported" | "error";
   result?: EstimateResult;
   workflow?: N8nWorkflow;
   workflowId?: string;
   layers?: Layers;
+  /** Set when status is "unsupported": no result is kept, so no numbers can be shown. */
+  unsupported?: UnsupportedInfo;
+  n8nVersion?: string;
+  support?: Support;
   error?: string;
 }
 
@@ -75,10 +80,23 @@ export function createEstimator(deps: EstimatorDeps): Estimator {
         set({ status: "empty" });
         return;
       }
+      if ("unsupported" in snap) {
+        // Drop any earlier result: an unreadable workflow must never show old numbers.
+        set({ status: "unsupported", unsupported: snap.unsupported, n8nVersion: snap.unsupported.n8nVersion });
+        return;
+      }
       const layers = await deps.store.loadLayers(deps.host, snap.workflowId);
       if (my !== seq) return;
       const result = runEstimate(snap.workflow, layers, deps.options);
-      set({ status: "ready", result, workflow: snap.workflow, workflowId: snap.workflowId, layers });
+      set({
+        status: "ready",
+        result,
+        workflow: snap.workflow,
+        workflowId: snap.workflowId,
+        layers,
+        ...(snap.n8nVersion !== undefined ? { n8nVersion: snap.n8nVersion } : {}),
+        ...(snap.support !== undefined ? { support: snap.support } : {}),
+      });
     } catch (e) {
       if (my !== seq) return;
       set({ ...state, status: "error", error: (e as Error).message });

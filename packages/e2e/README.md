@@ -12,7 +12,10 @@ choose. You only need it for testing.
 | Spec | Needs n8n | What it checks |
 | --- | --- | --- |
 | `tests/playground.spec.ts` | no (always runs) | Builds and previews the playground, pastes `fixtures/synthetic/03-wait-5s.json`, asserts the panel minimum is at least 5.0s, saves `artifacts/playground-03-wait-5s.png` |
-| `tests/n8n.spec.ts` | yes | The extension loads. `/home/workflows` has no pill and no console errors from the extension. `/workflow/new` shows the pill in a shadow root within 3 s. Two `fixme` placeholders wait for the live adapter (W3-B). |
+| `tests/editor-bridge.spec.ts` | no (always runs) | Serves a fake n8n 3.5.5 editor page on a made-up `*.app.n8n.cloud` URL (Playwright route, throwaway profile). Checks the live path in real Chromium: the pill follows node add and remove within 1 s, the panel lists the open workflow's nodes, an untested version shows "Not tested on this version", an unreadable workflow shows "Could not read workflow", and no secret value or credential id crosses the postMessage bridge. |
+| `tests/n8n.spec.ts` | yes | The extension loads. `/home/workflows` has no pill and no console errors from the extension. `/workflow/new` shows the pill in a shadow root within 3 s. Pasting a Wait 5 s node raises the pill by at least 5 s within 1 s. The editor's `data-test-id` set is the same with the extension off (a second Chromium on the same profile with `--disable-extensions`). |
+
+The Wait 5 s test blocks writes to `/rest/workflows` while it edits, so n8n cannot autosave a workflow. If a workflow this run opened exists on the server anyway, `afterAll` prints a warning with its id; delete it by hand (the tests never delete anything).
 
 The n8n tests are skipped when `N8N_TEST_URL` is unset, when the profile folder is missing,
 or when the workspace sends you to its sign-in page.

@@ -38,6 +38,21 @@ export async function launchWithExtension(opts: LaunchOptions = {}): Promise<Bro
   });
 }
 
+/**
+ * The same persistent profile (so the same n8n session) with extensions switched off. Used to
+ * compare the editor with and without the extension. Close any other context on the profile first.
+ */
+export async function launchWithoutExtension(opts: LaunchOptions = {}): Promise<BrowserContext> {
+  const profileDir = opts.profileDir ?? DEFAULT_PROFILE_DIR;
+  mkdirSync(profileDir, { recursive: true });
+  return chromium.launchPersistentContext(profileDir, {
+    headless: false,
+    channel: "chromium",
+    viewport: null,
+    args: ["--disable-extensions"],
+  });
+}
+
 /** True when the profile folder exists (a prior `login` ran). Does not look inside it. */
 export function profileExists(profileDir: string = DEFAULT_PROFILE_DIR): boolean {
   return existsSync(profileDir);

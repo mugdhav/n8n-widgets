@@ -1,8 +1,8 @@
 // Author: Mugdha Vairagade
 import { useEffect, useState } from "preact/hooks";
 import type { EstimateResult } from "@n8n-est/core";
-import { STORE_SCOPE, type EditTargetOptions, type Estimator, type EstimatorState } from "../estimator";
-import { Pill } from "./Pill";
+import { STORE_SCOPE, type EditTargetOptions, type Estimator, type EstimatorState, type UnsupportedInfo } from "../estimator";
+import { Pill, StopwatchIcon } from "./Pill";
 import { Panel, type PanelProps } from "./Panel";
 
 /**
@@ -47,6 +47,50 @@ export function App({ estimate, ...panel }: AppProps) {
   );
 }
 
+/** Shown instead of numbers when the workflow cannot be read (untested n8n version, changed editor). */
+export function UnsupportedApp({ info }: { info: UnsupportedInfo }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div class="est-root">
+      {open && (
+        <div
+          class="panel-wrap"
+          style={{
+            left: `${PANEL_OFFSET_LEFT_PX}px`,
+            bottom: `${PILL_OFFSET_BOTTOM_PX + PILL_HEIGHT_PX + PANEL_GAP_PX}px`,
+          }}
+        >
+          <section class="panel" role="dialog" aria-label="Run estimate">
+            <header class="panel-head">
+              <h2>Run estimate</h2>
+              <button type="button" class="icon-btn" aria-label="Close" onClick={() => setOpen(false)}>
+                ✕
+              </button>
+            </header>
+            <div class="notice-body">
+              <p class="notice-title">{info.title}</p>
+              <p class="notice-detail">{info.detail}</p>
+            </div>
+          </section>
+        </div>
+      )}
+      <div class="pill-wrap" style={{ left: `${PILL_OFFSET_LEFT_PX}px`, bottom: `${PILL_OFFSET_BOTTOM_PX}px` }}>
+        <button
+          type="button"
+          class="pill pill-unsupported"
+          aria-expanded={open}
+          aria-label="Run estimate"
+          title={info.detail}
+          onClick={() => setOpen(!open)}
+        >
+          <StopwatchIcon />
+          <span>{info.title}</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export interface LiveAppProps {
   estimator: Estimator;
   editOptions?: EditTargetOptions;
@@ -64,6 +108,8 @@ export function LiveApp({ estimator, editOptions, badges: initialBadges = true, 
     return estimator.subscribe(setState);
   }, [estimator]);
 
+  // The workflow could not be read: a notice, never numbers.
+  if (state.status === "unsupported" && state.unsupported) return <UnsupportedApp info={state.unsupported} />;
   // Nothing to show until the first estimate (silent on errors: never disturb the n8n page).
   if (!state.result) return null;
   return (
@@ -71,6 +117,7 @@ export function LiveApp({ estimator, editOptions, badges: initialBadges = true, 
       estimate={state.result}
       layers={state.layers}
       editOptions={editOptions}
+      {...(state.support === "best-effort" ? { note: `n8n ${state.n8nVersion ?? "2.x"}: best effort, not fully tested` } : {})}
       badges={badges}
       onBadgesChange={(on) => {
         setBadges(on);

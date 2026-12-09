@@ -332,6 +332,34 @@ button {
   background: var(--est-accent-hover);
 }
 
+/* ---------- Unsupported-version notice ---------- */
+.pill.pill-unsupported {
+  background: #4b5563;
+  font-size: 13px;
+}
+.pill.pill-unsupported:hover {
+  background: #374151;
+}
+.panel-note {
+  margin-top: 6px;
+  color: var(--est-muted);
+  font-size: 12px;
+}
+.notice-body {
+  padding: 14px 20px 16px;
+}
+.notice-body p {
+  margin: 0;
+}
+.notice-body .notice-title {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.notice-body .notice-detail {
+  color: var(--est-muted);
+  font-size: 13px;
+}
+
 /* ---------- Footer ---------- */
 .panel-foot {
   display: flex;
