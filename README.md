@@ -12,9 +12,11 @@ It is for every n8n user: n8n Cloud workspaces now, and self-hosted n8n later.
 
 ## Demo
 
+**[Watch the demo on YouTube](https://go.vmugdha.in/974)**
+
 <video src="docs/assets/demo.mp4" controls muted width="100%"></video>
 
-If the player does not load, [watch the demo clip](docs/assets/demo.mp4).
+If the player does not load, [watch it on YouTube](https://go.vmugdha.in/974).
 
 ## Get started
 

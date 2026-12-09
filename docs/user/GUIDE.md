@@ -13,19 +13,33 @@ It never runs your workflow. It only reads the workflow you have open.
 The numbers sit on the n8n canvas. A small bar shows the time and cost. Click it to see a list for each node.
 
 > **Early version.** Some parts are still being built.
-> - The extension is not in the Chrome Web Store yet.
-> - It does not read your open workflow yet. Today the bar shows demo numbers.
+> - It is not in the Chrome Web Store yet, and there is no download file yet.
+> - It does not read your open workflow yet. For now the bar shows demo numbers.
 > - Daily price updates are not switched on yet.
->
-> You can already try real estimates with the playground. See "Try it now" below.
 
-## Try it now
+## Install
 
-1. In n8n, select all nodes and copy them (Ctrl+C).
-2. Open the playground and paste. For now you start the playground yourself. The [developer notes](../developer/README.md#run-it) show how.
-3. You see the time and cost for your workflow.
+You need Chrome on a computer. Other browsers based on Chrome may work. They are not tested.
 
-Nothing leaves your browser.
+**From the Chrome Web Store (coming soon)**
+1. Open the extension page in the store.
+2. Click **Add to Chrome**.
+
+**From a download file (until the store version is ready)**
+1. Download the zip file from the [Releases page](https://github.com/mugdhav/n8n-widgets/releases).
+2. Unzip it into a folder you will keep. Do not delete the folder later.
+3. In Chrome, type `chrome://extensions` in the address bar and press Enter.
+4. Turn on **Developer mode** at the top right.
+5. Click **Load unpacked**. Choose the unzipped folder.
+
+**Then**
+1. Log in to n8n Cloud and open a workflow.
+2. Look at the bottom left of the canvas. The bar appears there.
+
+**Update:** download the new zip, replace the folder, and click the refresh icon on the extension card.
+**Remove:** on `chrome://extensions`, click **Remove**.
+
+**What it may access:** only n8n Cloud pages (`*.app.n8n.cloud`) and Chrome's storage for your settings. Self-hosted n8n is planned. The extension will then ask your permission for your address.
 
 ## What you will see
 
