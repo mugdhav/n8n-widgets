@@ -51,6 +51,7 @@ credentials into n8n yourself. The script never reads, fills, prints or stores t
 saves the resulting **session cookies** in `.profile/`, so anyone with that folder can act as
 you in that workspace until the session expires.
 
+- Set `N8N_E2E_PROFILE_DIR` to use a profile in another folder (for example from a git worktree).
 - `.profile/` is gitignored. Never commit, zip or share it.
 - To log out and wipe it, close any test browser first, then:
 
