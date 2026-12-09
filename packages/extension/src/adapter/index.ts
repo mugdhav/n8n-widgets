@@ -12,7 +12,9 @@
  * Provider detection: W2-C (`providers.ts`). API / live-edit paths: W3-A / W3-B.
  */
 export {
+  ANTHROPIC_CHAT_MODEL_DEFAULTS,
   BUILTIN_SHORT_NAMES,
+  OPENAI_CHAT_MODEL_DEFAULT_3X,
   detectProvider,
   hostCandidates,
   isTriggerType,

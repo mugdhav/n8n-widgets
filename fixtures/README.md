@@ -127,6 +127,11 @@ These are the decisions the hand calculations follow. The engine (W1-A, W2-A, W2
 - **Branches and loops** use the same combine rules as time (parallel = max, exclusive = min/max, loop body × iterations).
 - **n8n Cloud per-execution floor**: `settings.cloudPlan` is null, so `perRun` is absent and adds $0.
 
+## Node coverage fixtures (n8n 3.x)
+
+- **17** If and Switch with `alwaysOutputData: true`. In n8n 3.0 such a node adds an empty item only when every output is empty, so the static estimate equals the one without the setting (exclusive branches, an unconnected output is a branch worth 0).
+- **18** AI Agent v3 with an OpenAI Chat Model that has no `model` parameter, plus memory and an AI Agent Tool v3 with its own default-model OpenAI Chat Model. The default model on n8n 3.x is `gpt-6.1-terra`, priced here with a TEST entry in `test-prices.json`. The agent tool is a sub-agent: its own model call adds to the cost max only (it may not be called). The cost fixture tests use `packages/cost/test/detect-stub.ts`; the real detection is checked against fixture 18 in `packages/extension/src/adapter/nodes.test.ts`.
+
 ## Template fixtures
 
 - `templates/20409-timed-quiz.json` is the owner's own template, copied verbatim from `.workflow.workflow`.

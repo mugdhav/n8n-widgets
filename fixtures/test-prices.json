@@ -16,6 +16,7 @@
   },
   "entries": {
     "openai:gpt-4o-mini": { "provider": "openai", "rule": "perToken", "unit": "token", "inputPerMTok": 1, "outputPerMTok": 2, "source": "test", "asOf": "2026-11-26" },
+    "openai:gpt-6.1-terra": { "provider": "openai", "rule": "perToken", "unit": "token", "inputPerMTok": 2, "outputPerMTok": 8, "source": "test", "asOf": "2026-11-26", "note": "TEST price for the n8n 3.x default OpenAI Chat Model (fixture 18); not the real price" },
     "anthropic:claude-sonnet-5-5": { "provider": "anthropic", "rule": "perToken", "unit": "token", "inputPerMTok": 3, "outputPerMTok": 15, "source": "test", "asOf": "2026-11-26" },
 
     "host:ipqualityscore.com": { "provider": "ipqualityscore", "rule": "perCall", "unit": "call", "perCall": 0.001, "source": "test", "asOf": "2026-11-26" },

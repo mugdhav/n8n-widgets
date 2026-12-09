@@ -38,6 +38,28 @@
  *   https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.gmail#operations
  * - Send Email `n8n-nodes-base.emailSend`: ops send, sendAndWait (both send an SMTP mail).
  *   https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.sendemail
+ * - AI Agent `agent` (v3 / v3.1, v2.x) and AI Agent Tool `agentTool` (v2.2, v3). Agent v1 and its
+ *   SQL / Conversational / ReAct modes were removed in n8n 3.0 (older 2.x workflows may still carry
+ *   them: they are still detected, by type only). Models, tools and memory attach through
+ *   `ai_languageModel`, `ai_tool` and `ai_memory`. A v2.1+/v3 agent can have a second, fallback
+ *   model on the same input (connection `index` 1). n8n source at tag n8n@3.5.5, nodes-langchain
+ *   `agents/Agent/Agent.node.ts`, `AgentTool.node.ts`.
+ * - Chat node `@n8n/n8n-nodes-langchain.chat` (was "Respond to Chat"). No external call: free.
+ *   https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-langchain.chat
+ *
+ * Default models (when `parameters.model` is absent, because n8n drops parameters that equal the
+ * node default from exported JSON). Checked in the n8n source (raw files at release tags):
+ * - OpenAI Chat Model `lmChatOpenAi` (typeVersions 1 to 1.3). The default is NOT fixed by the node
+ *   typeVersion: it changed with the n8n release, and a workflow that omits `model` gets the default
+ *   of the n8n version that opens or runs it.
+ *     n8n up to 2.4.x : v1, v1.1 -> gpt-4o-mini; v1.2, v1.3 -> gpt-4.1-mini
+ *     n8n 2.5 to 3.5.4: all versions -> gpt-5-mini
+ *     n8n 3.5.5       : all versions -> gpt-6.1-terra  (this is the n8n Cloud version we target)
+ *   We use the 3.x default (`OPENAI_CHAT_MODEL_DEFAULT_3X`). On 2.x it can be wrong; the result carries
+ *   `defaultModel: true` so the cost metric says "default model assumed".
+ * - Anthropic Chat Model `lmChatAnthropic` (typeVersions 1 to 1.6). The default depends on the node
+ *   typeVersion only (`ANTHROPIC_CHAT_MODEL_DEFAULTS`), the same in 2.5 and 3.5.5: v1.3 claude-sonnet-4-5,
+ *   v1.4 and v1.5 claude-sonnet-4-6, v1.6+ claude-sonnet-5. v1 to v1.2: not used (see the table).
  */
 import type { Flag, N8nNode } from "@n8n-est/core";
 
@@ -58,6 +80,8 @@ export interface ProviderMatch {
   model?: string;
   /** Hostname for HTTP Request / MCP nodes. */
   host?: string;
+  /** True when the node had no model parameter and `model` is n8n's default for it ("default model assumed"). */
+  defaultModel?: boolean;
   flags: Flag[];
 }
 
@@ -79,16 +103,59 @@ interface LlmSpec {
   /** Parameter names that hold the model, tried in order. */
   modelParams: string[];
   normalise: (id: string) => string | undefined;
+  /** Model n8n uses when the model parameter is absent from the JSON, by node typeVersion. */
+  defaultModel?: (typeVersion: number | undefined) => string | undefined;
+}
+
+/**
+ * OpenAI Chat Model default on n8n 3.x (source at n8n@3.5.5). Same for every node typeVersion
+ * (1 to 1.3); a newer typeVersion is not known, so it gets no default.
+ */
+export const OPENAI_CHAT_MODEL_DEFAULT_3X = "gpt-6.1-terra";
+const OPENAI_CHAT_MODEL_MAX_VERSION = 1.3;
+
+/**
+ * Anthropic Chat Model default by node typeVersion (source at n8n@2.5.0 and n8n@3.5.5). Versions 1 to
+ * 1.2 are left out on purpose: their `model` definitions overlap (v1.1 matches two, with different
+ * defaults), so the default is not certain, and none of those models has a price anyway.
+ */
+export const ANTHROPIC_CHAT_MODEL_DEFAULTS: ReadonlyArray<{ from: number; model: string }> = [
+  { from: 1.6, model: "claude-sonnet-5" },
+  { from: 1.4, model: "claude-sonnet-4-6" }, // v1.4 and v1.5
+  { from: 1.3, model: "claude-sonnet-4-5-20250929" },
+];
+
+function defaultOpenAiChatModel(typeVersion: number | undefined): string | undefined {
+  if (typeof typeVersion !== "number" || typeVersion < 1 || typeVersion > OPENAI_CHAT_MODEL_MAX_VERSION) return undefined;
+  return OPENAI_CHAT_MODEL_DEFAULT_3X;
+}
+
+function defaultAnthropicChatModel(typeVersion: number | undefined): string | undefined {
+  if (typeof typeVersion !== "number") return undefined;
+  return ANTHROPIC_CHAT_MODEL_DEFAULTS.find((d) => typeVersion >= d.from)?.model;
 }
 
 const LLM_NODES: Record<string, LlmSpec> = {
-  [`${LC}lmChatOpenAi`]: { provider: "openai", modelParams: ["model"], normalise: normaliseOpenAi },
+  [`${LC}lmChatOpenAi`]: {
+    provider: "openai",
+    modelParams: ["model"],
+    normalise: normaliseOpenAi,
+    defaultModel: defaultOpenAiChatModel,
+  },
   [`${LC}openAi`]: { provider: "openai", modelParams: ["modelId", "model"], normalise: normaliseOpenAi },
-  [`${LC}lmChatAnthropic`]: { provider: "anthropic", modelParams: ["model"], normalise: normaliseAnthropic },
+  [`${LC}lmChatAnthropic`]: {
+    provider: "anthropic",
+    modelParams: ["model"],
+    normalise: normaliseAnthropic,
+    defaultModel: defaultAnthropicChatModel,
+  },
   [`${LC}anthropic`]: { provider: "anthropic", modelParams: ["modelId", "model"], normalise: normaliseAnthropic },
 };
 
-/** Root nodes that take their model from an attached `ai_languageModel` sub-node. */
+/**
+ * Root nodes that take their model from an attached `ai_languageModel` sub-node. `agent` covers every
+ * AI Agent version (v1 removed in n8n 3.0, v2.x, v3, v3.1); `agentTool` is the AI Agent Tool (v2.2, v3).
+ */
 const LLM_ROOTS = new Set(
   [
     "agent",
@@ -145,7 +212,16 @@ function detectLlm(node: N8nNode, spec: LlmSpec): ProviderMatch {
     pv = readStringParam(params[p]);
     if (pv.kind !== "missing") break;
   }
-  const base = { kind: "llm" as const, provider: spec.provider };
+  // No model in the JSON at all: n8n dropped it because it equals the node default.
+  let assumedDefault = false;
+  if (pv.kind === "missing" && spec.defaultModel && spec.modelParams.every((p) => params[p] == null)) {
+    const d = spec.defaultModel(node.typeVersion);
+    if (d) {
+      pv = { kind: "static", value: d };
+      assumedDefault = true;
+    }
+  }
+  const base = { kind: "llm" as const, provider: spec.provider, ...(assumedDefault ? { defaultModel: true } : {}) };
   if (pv.kind === "expression") return { ...base, flags: ["expression-unresolved"] };
   if (pv.kind === "missing") return { ...base, flags: ["unknown-price"] };
 
@@ -241,6 +317,7 @@ function pick(candidates: string[], opts: DetectOptions | undefined): string | u
   return candidates[0];
 }
 
+// `toolHttpRequest` (legacy HTTP Request Tool) was removed in n8n 3.0; 2.x workflows still have it.
 const HTTP_NODES = new Set([`${BASE}httpRequest`, `${BASE}httpRequestTool`, `${LC}toolHttpRequest`]);
 
 function detectHttp(node: N8nNode, opts: DetectOptions | undefined): ProviderMatch {
@@ -320,6 +397,9 @@ function detectSmtp(): ProviderMatch {
  *   Debug Helper, JWT, TOTP, Execute Command, Compression: pages under
  *   https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.<name>
  */
+// Removed in n8n 3.0 and kept here because 2.x workflows still contain them: function, functionItem,
+// itemLists, htmlExtract (and the trigger types cron, interval, start below).
+// https://docs.n8n.io/changelog/v30-breaking-changes#removed-nodes
 export const BUILTIN_SHORT_NAMES = [
   "form",
   "dataTable",
@@ -365,6 +445,12 @@ export const BUILTIN_SHORT_NAMES = [
 ] as const;
 
 const BUILTINS = new Set<string>(BUILTIN_SHORT_NAMES.map((s) => BASE + s));
+
+/**
+ * Built-in nodes outside the `n8n-nodes-base` package, keyed by type. The Chat node (was "Respond to
+ * Chat") only talks to the n8n chat window: no external call, so no price (`n8n:chat`, $0).
+ */
+const LC_BUILTINS = new Map<string, string>([[`${LC}chat`, "n8n:chat"]]);
 
 /**
  * Trigger types that do not end in `Trigger`: Webhook, and the legacy Start / Cron / Interval
@@ -418,6 +504,9 @@ export function detectProvider(
   if (isTriggerType(type)) {
     return { kind: "builtin", provider: "n8n", priceKey: "n8n:trigger", flags: [] };
   }
+
+  const lcBuiltin = LC_BUILTINS.get(type);
+  if (lcBuiltin) return { kind: "builtin", provider: "n8n", priceKey: lcBuiltin, flags: [] };
 
   if (BUILTINS.has(type)) {
     return { kind: "builtin", provider: "n8n", priceKey: `n8n:${type.slice(BASE.length)}`, flags: [] };

@@ -7,6 +7,7 @@ import {
   type LayeredTable,
   type Metric,
   type N8nNode,
+  type N8nWorkflow,
   type NodeEvaluation,
   type PerRunValue,
   type Resolved,
@@ -70,9 +71,30 @@ function mul(a: number, b: number): number {
   return a === 0 || b === 0 ? 0 : a * b;
 }
 
+const isLm = (n: N8nNode): boolean => n.type.startsWith(LM_PREFIX);
+
 /** The model sub-node of an AI root, or the node itself (OpenAI / Anthropic app nodes). */
 function modelNode(node: N8nNode, attachments: N8nNode[]): N8nNode {
-  return attachments.find((a) => a.type.startsWith(LM_PREFIX)) ?? node;
+  return attachments.find(isLm) ?? node;
+}
+
+/**
+ * Attachments with the language models first, in the order of the input they connect to. An AI Agent
+ * (v2.1 and later) with "Enable Fallback Model" has a primary model on input 0 and a fallback on
+ * input 1. The primary one is what the estimate prices; the fallback only runs after a failure.
+ * Other attachments keep their order.
+ */
+function orderAttachments(parent: string, attachments: N8nNode[], workflow: N8nWorkflow): N8nNode[] {
+  const lms = attachments.filter(isLm);
+  if (lms.length < 2) return attachments;
+  const inputIndex = (a: N8nNode): number => {
+    for (const targets of workflow.connections?.[a.name]?.ai_languageModel ?? []) {
+      for (const t of targets ?? []) if (t.node === parent) return t.index ?? 0;
+    }
+    return 0;
+  };
+  const sorted = lms.map((a, i) => ({ a, i, k: inputIndex(a) })).sort((x, y) => x.k - y.k || x.i - y.i);
+  return [...sorted.map((x) => x.a), ...attachments.filter((a) => !isLm(a))];
 }
 
 function maxOutputTokens(model: N8nNode, fallback: number): number {
@@ -115,21 +137,67 @@ export function createCostMetric(opts: CostMetricOptions): Metric {
     return { det };
   };
 
+  /** Token cost of one model call of `node` (agent, chain or app node), model sub-node taken from `attachments`. */
+  const tokenCost = (
+    node: N8nNode,
+    attachments: N8nNode[],
+    e: Extract<PriceEntry, { rule: "perToken" }>,
+  ): { min: number; max: number; inTokens: number; maxOut: number; stripped: boolean } => {
+    const text = promptText(node.parameters);
+    const inTokens = tokensFor(text.chars, cpt);
+    const inCost = (inTokens * e.inputPerMTok) / 1e6;
+    const outRate = e.outputPerMTok / 1e6;
+    const maxOut = maxOutputTokens(modelNode(node, attachments), defaultMaxOut);
+    return { min: inCost + outRate, max: inCost + maxOut * outRate, inTokens, maxOut, stripped: text.stripped };
+  };
+
+  /** The resolved sub-nodes attached to `sub` (for example the model of an AI Agent Tool), primary model first. */
+  const subAttachments = (sub: N8nNode, ctx: EvalContext): N8nNode[] =>
+    orderAttachments(
+      sub.name,
+      (ctx.graph.attachments.get(sub.name) ?? [])
+        .map((n) => ctx.graph.nodes.get(n))
+        .filter((n): n is N8nNode => n !== undefined),
+      ctx.workflow,
+    );
+
   /**
    * Extra max (and flags) from priced tool sub-nodes of an AI Agent. Tools may not be called: min 0.
    * `missing` is true when a tool has no price: the parent's value still counts but is incomplete.
+   * An AI Agent Tool (a sub-agent) is priced by its own model, at most one call per item, plus its own
+   * tools. `seen` stops a loop of sub-agents.
    */
   const toolCost = (
     attachments: N8nNode[],
     ctx: EvalContext,
     flags: Flag[],
     notes: string[],
+    seen: Set<string> = new Set(),
   ): { extra: number; missing: boolean } => {
     let extra = 0;
     let missing = false;
     for (const sub of attachments) {
-      if (sub.type.startsWith(LM_PREFIX) || sub.disabled) continue;
-      const { resolved, det } = lookup(sub, []);
+      if (isLm(sub) || sub.disabled || seen.has(sub.name)) continue;
+      const subAtt = subAttachments(sub, ctx);
+      const { resolved, det } = lookup(sub, subAtt);
+      if (det.kind === "llm") {
+        // A sub-agent: its model call is part of the parent's run when the agent calls the tool.
+        seen.add(sub.name);
+        const e = resolved?.value;
+        if (e?.rule !== "perToken") {
+          addFlag(flags, "unknown-price");
+          notes.push(`${sub.name}: no price for its model`);
+          missing = true;
+        } else {
+          extra += tokenCost(sub, subAtt, e).max * ctx.items.max * tries(sub);
+          addFlag(flags, "approximate");
+          notes.push(`${sub.name}: sub-agent, at most one model call per item assumed${det.defaultModel ? ", default model assumed" : ""}`);
+        }
+        const inner = toolCost(subAtt, ctx, flags, notes, seen);
+        extra += inner.extra * tries(sub); // already per item (items.max) inside
+        missing ||= inner.missing;
+        continue;
+      }
       if (!TOOL_KINDS.includes(det.kind)) continue;
       if (!resolved) {
         if (det.kind === "email") continue;
@@ -155,9 +223,11 @@ export function createCostMetric(opts: CostMetricOptions): Metric {
     unit: "USD",
     evaluate(node: N8nNode, ctx: EvalContext): NodeEvaluation {
       if (node.disabled) return { min: 0, max: 0, flags: ["disabled"], rule: "disabled" };
-      const { resolved, det } = lookup(node, ctx.attachments);
+      const attached = orderAttachments(node.name, ctx.attachments, ctx.workflow);
+      const { resolved, det } = lookup(node, attached);
       const flags: Flag[] = det.flags.filter((f) => !(resolved && UNKNOWN_DETECT_FLAGS.includes(f)));
       const items = ctx.items;
+      const assumedModel = det.defaultModel && det.model ? `default model assumed (${det.model}): no model set in the workflow` : undefined;
 
       if (!resolved) {
         if (!PRICED_KINDS.includes(det.kind)) {
@@ -171,7 +241,7 @@ export function createCostMetric(opts: CostMetricOptions): Metric {
           excluded: true,
           flags,
           ...(det.priceKey ? { key: det.priceKey } : {}),
-          note: det.priceKey ? `no price for ${det.priceKey}` : "no price key",
+          note: [det.priceKey ? `no price for ${det.priceKey}` : "no price key", assumedModel].filter(Boolean).join("; "),
         };
       }
 
@@ -182,16 +252,13 @@ export function createCostMetric(opts: CostMetricOptions): Metric {
       let max = 0;
       switch (e.rule) {
         case "perToken": {
-          const text = promptText(node.parameters);
-          const input = tokensFor(text.chars, cpt);
-          const inCost = (input * e.inputPerMTok) / 1e6;
-          const outRate = e.outputPerMTok / 1e6;
-          const maxOut = maxOutputTokens(modelNode(node, ctx.attachments), defaultMaxOut);
-          min = mul(inCost + outRate, items.min);
-          max = mul(inCost + maxOut * outRate, items.max) * t;
-          if (text.stripped) addFlag(flags, "static-text-only");
+          const c = tokenCost(node, attached, e);
+          min = mul(c.min, items.min);
+          max = mul(c.max, items.max) * t;
+          if (c.stripped) addFlag(flags, "static-text-only");
           addFlag(flags, "approximate");
-          notes.push(`${input} input tokens (static text, ${cpt} chars/token), 1..${maxOut} output tokens`);
+          notes.push(`${c.inTokens} input tokens (static text, ${cpt} chars/token), 1..${c.maxOut} output tokens`);
+          if (assumedModel) notes.push(assumedModel);
           break;
         }
         case "perCall":
@@ -228,7 +295,7 @@ export function createCostMetric(opts: CostMetricOptions): Metric {
         case "free":
           break;
       }
-      const tools = toolCost(ctx.attachments, ctx, flags, notes);
+      const tools = toolCost(attached, ctx, flags, notes);
       max += tools.extra;
       const ev: NodeEvaluation = { min, max, flags, rule: e.rule, source: resolved.source, key: resolved.key };
       if (tools.missing) ev.incomplete = true;

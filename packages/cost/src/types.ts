@@ -21,6 +21,8 @@ export interface DetectResult {
   model?: string;
   /** Hostname for HTTP Request / MCP nodes. */
   host?: string;
+  /** True when the node had no model parameter and `model` is n8n's default for it ("default model assumed"). */
+  defaultModel?: boolean;
   /** Flags found during detection, e.g. `expression-unresolved`. */
   flags: Flag[];
 }

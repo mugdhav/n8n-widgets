@@ -1,0 +1,34 @@
+{
+  "fixture": "18-agent-v3-default-model.json",
+  "profile": "../test-profile.json",
+  "prices": "../test-prices.json",
+  "options": {
+    "assumedItems": 1
+  },
+  "time": {
+    "min": 500,
+    "max": 30000,
+    "criticalPath": [
+      "Manual Trigger",
+      "Support Agent"
+    ],
+    "minPath": [
+      "Manual Trigger",
+      "Support Agent"
+    ],
+    "unknownNodes": [],
+    "incomplete": false
+  },
+  "cost": {
+    "min": 0.000068,
+    "max": 0.035252,
+    "unknownNodes": [],
+    "incomplete": false,
+    "flags": {
+      "Support Agent": [
+        "approximate"
+      ]
+    }
+  },
+  "_calc": "Time: Support Agent is an AI Agent v3 (500/30000 in the test profile). OpenAI Chat Model, Window Memory, Order Helper (AI Agent Tool v3) and Helper Model are sub-nodes (ai_* connections): they are part of their parent and add 0 ms. Trigger 0. So min 500, max 30000. Cost: OpenAI Chat Model (typeVersion 1.3) has no model parameter, so n8n's default applies. On n8n 3.x that is gpt-6.1-terra; the test price table has openai:gpt-6.1-terra at in $2/MTok, out $8/MTok (made-up test numbers). The note says 'default model assumed'. Support Agent: static text = 69 chars (text) + 50 chars (options.systemMessage) = 119 chars, fully literal -> ceil(119/4) = 30 input tokens. min = 30 x 2e-6 + 1 x 8e-6 = 0.00006 + 0.000008 = $0.000068. max = 30 x 2e-6 + default 4096 output tokens x 8e-6 = 0.00006 + 0.032768 = $0.032828. Tool: Order Helper is an AI Agent Tool, so it is a sub-agent with its own model (Helper Model, also default model gpt-6.1-terra, options.maxTokens 300). It may not be called, so it adds 0 to the min. It adds at most one model call per item to the max: text 48 chars -> ceil(48/4) = 12 input tokens (toolDescription is not prompt text); 12 x 2e-6 + 300 x 8e-6 = 0.000024 + 0.0024 = $0.002424. Window Memory is free and adds nothing. Total max = 0.032828 + 0.002424 = $0.035252. Nothing is unknown or incomplete."
+}
