@@ -33,7 +33,7 @@ export interface Row {
   converted?: { tooltip: string };
 }
 
-/* ---------- formatting (docs/design.md: seconds with one decimal, USD) ---------- */
+/* ---------- formatting (docs/developer/design.md: seconds with one decimal, USD) ---------- */
 
 export function formatSeconds(ms: number): string {
   if (ms === Infinity) return "∞";

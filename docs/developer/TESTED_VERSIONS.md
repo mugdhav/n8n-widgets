@@ -6,7 +6,8 @@ The extension reads n8n's internal frontend state and canvas DOM, which can chan
 
 | n8n version | Hosting | Tested on | Result | Notes |
 |---|---|---|---|---|
-| 2.49.8 | n8n Cloud (owner's test workspace) | 2026-11-28 | pending | First live run (GATE-1) |
+| 3.5.5 | n8n Cloud (owner's test workspace) | not yet | to be tested | Current Cloud version (2026-12-09). Primary target. |
+| 2.49.8 | n8n Cloud (owner's test workspace) | 2026-11-28 | partial | The pill showed and the extension raised no errors. The live workflow reader was not tested. n8n 2.x now gets security fixes only. |
 
 The owner's workspace is a test environment only. The extension serves every n8n Cloud workspace; self-hosted support is planned through optional host permissions.
 

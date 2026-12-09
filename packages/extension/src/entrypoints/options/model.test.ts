@@ -7,7 +7,7 @@ const HOST = "acme.app.n8n.cloud";
 const HTTP = "n8n-nodes-base.httpRequest";
 
 describe("options model", () => {
-  it("formats seconds and USD per docs/design.md", () => {
+  it("formats seconds and USD per docs/developer/design.md", () => {
     expect(formatSeconds(300)).toBe("0.3s");
     expect(formatSeconds(40)).toBe("0.0s");
     expect(formatSeconds(300_000)).toBe("300.0s");

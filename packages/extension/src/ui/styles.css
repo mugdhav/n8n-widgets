@@ -1,5 +1,5 @@
 /* Author: Mugdha Vairagade
- * Scoped to the extension's shadow root (WXT cssInjectionMode: "ui"). Tokens from docs/design.md.
+ * Scoped to the extension's shadow root (WXT cssInjectionMode: "ui"). Tokens from docs/developer/design.md.
  */
 :host {
   --est-accent: #4338ca;
