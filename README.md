@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/header.jpg" alt="n8n Run Estimator: the Run estimate panel and the time and cost pill on an n8n canvas" width="100%"></p>
+
 # n8n Run Estimator
 
 Author: Mugdha Vairagade
@@ -6,7 +8,13 @@ A static time and cost estimate for n8n workflows. It reads the workflow JSON an
 
 It is for every n8n user: n8n Cloud workspaces now, and self-hosted n8n later.
 
-**These are estimates, not bills.** Time values start from seed floors, which are assumptions, not measurements. Prices are list prices from a bundled table. Your provider's invoice is the only real figure.
+**These are estimates, not bills.** Time values start from seed floors, which are assumptions, not measurements. Prices are list prices from a built-in table, with updates published separately (see [Where the prices come from](docs/PRICING.md)). Your provider's invoice is the only real figure.
+
+## Demo
+
+<video src="docs/assets/demo.mp4" controls muted width="100%"></video>
+
+If the player does not load, [watch the demo clip](docs/assets/demo.mp4).
 
 ## Packages
 
@@ -48,7 +56,7 @@ Three worked examples, using public n8n templates:
 2. [Landing page review with OpenAI](docs/examples/02-landing-page-openai.md): token cost, static text only, and an unknown host.
 3. [Email header IP reputation check](docs/examples/03-email-header-ip-reputation.md): parallel branches, plan-based lookups, and a disabled trigger.
 
-Template credits are in `fixtures/templates/CREDITS.md`. The UI spec is in `docs/design.md`.
+Template credits are in `fixtures/templates/CREDITS.md`. The UI spec is in `docs/design.md`. Price sources: `docs/PRICING.md`.
 
 ## License
 
