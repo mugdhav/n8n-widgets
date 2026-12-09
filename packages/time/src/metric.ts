@@ -43,6 +43,32 @@ export const TIME_NODE_TYPES = {
   httpRequest: "n8n-nodes-base.httpRequest",
 } as const;
 
+/**
+ * Nodes with a "Send and Wait for Response" operation (`operation: "sendAndWait"`): they send a message
+ * and pause the execution until a person responds. Checked in the n8n source at tag n8n@3.5.5: Gmail,
+ * Send Email, Slack, Telegram, Discord, Google Chat, Microsoft Teams, Microsoft Outlook and WhatsApp
+ * Business Cloud all use the same operation value. The Chat node is handled separately.
+ * https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-langchain.chat#waiting-for-a-response
+ */
+export const SEND_AND_WAIT_TYPES: readonly string[] = Object.freeze(
+  ["gmail", "emailSend", "slack", "telegram", "discord", "googleChat", "microsoftTeams", "microsoftOutlook", "whatsApp"].map(
+    (s) => `n8n-nodes-base.${s}`,
+  ),
+);
+
+/** The Chat node (was "Respond to Chat"). v1: boolean `waitUserReply` (default true). v1.1+: `operation`. */
+export const CHAT_NODE_TYPE = "@n8n/n8n-nodes-langchain.chat";
+
+/** True when this node sends a message and then waits for a person (human-in-the-loop). */
+export function isSendAndWait(node: N8nNode): boolean {
+  const p = node.parameters ?? {};
+  if (node.type === CHAT_NODE_TYPE) {
+    if ((node.typeVersion ?? 1.3) < 1.1) return p.waitUserReply !== false;
+    return p.operation === "sendAndWait";
+  }
+  return SEND_AND_WAIT_TYPES.includes(node.type) && p.operation === "sendAndWait";
+}
+
 /** Wait / limit units, n8n Wait node `unit` / `resumeUnit` options. */
 export const UNIT_MS: Readonly<Record<string, number>> = Object.freeze({
   seconds: 1000,
@@ -230,15 +256,21 @@ export function createTimeMetric(opts: TimeMetricOptions = {}): Metric {
       }
       const entry = resolved.value;
       let r: Partial1;
-      switch (entry.rule) {
-        case "perItem":
-          r = { min: entry.minMs * ctx.items.min, max: entry.maxMs * ctx.items.max, flags: [] };
-          break;
-        case "fromParam":
-          r = fromParam(node, entry);
-          break;
-        default:
-          r = { min: entry.minMs, max: entry.maxMs, flags: [] };
+      if (resolved.source === "default" && isSendAndWait(node)) {
+        // Unbounded max. The node's own "Limit Wait Time" option (options.limitWaitTime) is not read.
+        r = humanInTheLoop({});
+        r.note = "sends a message and waits for a person (send and wait)";
+      } else {
+        switch (entry.rule) {
+          case "perItem":
+            r = { min: entry.minMs * ctx.items.min, max: entry.maxMs * ctx.items.max, flags: [] };
+            break;
+          case "fromParam":
+            r = fromParam(node, entry);
+            break;
+          default:
+            r = { min: entry.minMs, max: entry.maxMs, flags: [] };
+        }
       }
       if (unknown) r.flags.unshift("unknown-type");
       applyRetries(node, r);

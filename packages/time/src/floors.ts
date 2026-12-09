@@ -42,10 +42,17 @@ function fixed(minMs: number, maxMs: number, note = ASSUMED): FloorEntry {
   return { rule: "fixed", minMs, maxMs, source: "default", note };
 }
 
+// Removed in n8n 3.0 (kept: 2.x workflows still contain them): cron, interval, start (triggers),
+// function, functionItem, itemLists, htmlExtract. Replaced by Schedule Trigger, Manual Trigger,
+// Code, Split Out / Aggregate / Sort / Limit / ..., and the HTML node.
+// https://docs.n8n.io/changelog/v30-breaking-changes#removed-nodes
 const TRIGGERS = [
   "n8n-nodes-base.manualTrigger",
   "n8n-nodes-base.scheduleTrigger",
-  "n8n-nodes-base.cron",
+  "n8n-nodes-base.cron", // removed in 3.0
+  "n8n-nodes-base.interval", // removed in 3.0
+  "n8n-nodes-base.start", // removed in 2.0
+  "@n8n/n8n-nodes-langchain.mcpTrigger",
   "n8n-nodes-base.webhook",
   "n8n-nodes-base.formTrigger",
   "n8n-nodes-base.executeWorkflowTrigger",
@@ -68,7 +75,8 @@ const LOGIC = [
   "n8n-nodes-base.sort",
   "n8n-nodes-base.removeDuplicates",
   "n8n-nodes-base.summarize",
-  "n8n-nodes-base.itemLists",
+  "n8n-nodes-base.itemLists", // removed in 3.0
+  "n8n-nodes-base.htmlExtract", // removed in 3.0
   "n8n-nodes-base.renameKeys",
   "n8n-nodes-base.dateTime",
   "n8n-nodes-base.crypto",
@@ -88,6 +96,12 @@ const SAAS = [
   "n8n-nodes-base.notion",
   "n8n-nodes-base.airtable",
   "n8n-nodes-base.telegram",
+  // Other nodes with a "Send and Wait for Response" operation (see SEND_AND_WAIT_TYPES in metric.ts).
+  "n8n-nodes-base.discord",
+  "n8n-nodes-base.googleChat",
+  "n8n-nodes-base.microsoftTeams",
+  "n8n-nodes-base.microsoftOutlook",
+  "n8n-nodes-base.whatsApp",
 ];
 
 const LLM = [
@@ -109,6 +123,12 @@ function build(): FloorTable {
   for (const k of SAAS) t[k] = fixed(300, 10_000, "third-party API call; assumed, not measured");
   for (const k of LLM) t[k] = fixed(500, 60_000, "one LLM call; assumed, not measured");
   t["n8n-nodes-base.code"] = fixed(5, 100, "JS/Python sandbox; assumed, not measured");
+  // Function and Function Item were removed in n8n 3.0 (replaced by Code); 2.x workflows still have them.
+  t["n8n-nodes-base.function"] = fixed(5, 100, "legacy Function node, removed in n8n 3.0; same floor as Code; assumed, not measured");
+  t["n8n-nodes-base.functionItem"] = fixed(5, 100, "legacy Function Item node, removed in n8n 3.0; same floor as Code; assumed, not measured");
+  // Chat node: "Send Message" only writes to the chat window. "Send and Wait for Response" waits for a
+  // person (human-in-the-loop, handled in metric.ts).
+  t["@n8n/n8n-nodes-langchain.chat"] = fixed(1, 50, "Chat node, send message; send and wait waits for a person; assumed, not measured");
   t["n8n-nodes-base.dataTable"] = fixed(5, 500);
   t["n8n-nodes-base.executeWorkflow"] = fixed(5, 50, "own overhead only; the engine adds the child workflow; assumed, not measured");
   t["n8n-nodes-base.httpRequest"] = {

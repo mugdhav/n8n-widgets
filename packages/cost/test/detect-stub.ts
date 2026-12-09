@@ -45,11 +45,17 @@ function host(v: unknown): string | undefined {
   return m?.[1]?.toLowerCase();
 }
 
+/** n8n 3.x default of the OpenAI Chat Model when `model` is absent (mirrors the adapter; see providers.ts). */
+const OPENAI_DEFAULT_MODEL = "gpt-6.1-terra";
+
 function model(node: N8nNode): DetectResult | undefined {
   const provider =
     node.type === `${LC}lmChatOpenAi` ? "openai" : node.type === `${LC}lmChatAnthropic` ? "anthropic" : undefined;
   if (!provider) return undefined;
   const m = str(node.parameters?.model);
+  if (!m && provider === "openai" && node.parameters?.model == null) {
+    return { kind: "llm", provider, model: OPENAI_DEFAULT_MODEL, priceKey: `openai:${OPENAI_DEFAULT_MODEL}`, defaultModel: true, flags: [] };
+  }
   return { kind: "llm", provider, model: m, priceKey: m ? `${provider}:${m}` : undefined, flags: [] };
 }
 
@@ -57,7 +63,7 @@ export const detectStub: DetectProvider = (node, attachments) => {
   const t = node.type;
   const direct = model(node);
   if (direct) return direct;
-  if (t === `${LC}chainLlm` || t === `${LC}agent`) {
+  if (t === `${LC}chainLlm` || t === `${LC}agent` || t === `${LC}agentTool`) {
     for (const a of attachments) {
       const m = model(a);
       if (m) return m;

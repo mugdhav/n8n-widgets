@@ -46,6 +46,7 @@ interface DetectResult {
   provider?: string;
   model?: string;
   host?: string;
+  defaultModel?: boolean; // model is n8n's default because the node had none: the note says "default model assumed"
   flags: Flag[];          // e.g. "expression-unresolved"
 }
 
@@ -87,6 +88,8 @@ When a price is found, the `unknown-type`, `unknown-price` and `unknown-host` fl
 For `image`, the unit count comes from a static `n` or `numberOfImages` parameter (top level or in `options`). Every other unit assumes 1 per item and adds `approximate`.
 
 ### Tools on an AI Agent
+
+An AI Agent Tool (a sub-agent with its own model sub-node) adds its own token cost to the max, at most one call per item, plus its own tools. With no price for its model it counts as a tool with no price (below). When an agent has a fallback model (input 1), the primary model on input 0 is priced.
 
 Tool sub-nodes of kind `http`, `mcp` or `email` are priced as part of the parent. A tool may not be called, so it adds nothing to the min. It adds at most one call per item to the max. A plan-based tool adds `plan-based` to the parent. A tool with no price adds `unknown-price` (and `unknown-host` for HTTP) to the parent and sets `incomplete: true` on it, so the parent is listed in `unknownNodes` and the result is incomplete. The parent's own cost is still counted (it is not excluded).
 
