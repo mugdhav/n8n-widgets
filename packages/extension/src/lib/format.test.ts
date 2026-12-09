@@ -65,4 +65,9 @@ describe("formatUsd", () => {
   it("prefixes floors with ≥", () => {
     expect(formatUsd(0.0016, { floor: true })).toBe("≥ $0.0016");
   });
+
+  it("shows a zero floor with cents, never a bare $0 or an invented number", () => {
+    expect(formatUsd(0, { floor: true })).toBe("≥ $0.00");
+    expect(formatUsd(0)).toBe("$0");
+  });
 });

@@ -70,6 +70,11 @@ function fmt(tab: TabId, value: number, floor = false): string {
   return tab === "time" ? formatMs(value, { floor }) : formatUsd(value, { floor });
 }
 
+/** Minimum and Maximum tile text: both are floors (a static estimate never claims a ceiling). */
+export function tileTexts(tab: TabId, m: MetricResult): { min: string; max: string } {
+  return { min: fmt(tab, m.min, true), max: fmt(tab, m.max, true) };
+}
+
 /** Chip text for a row's value source: the resolved layer, or "param" for a default `fromParam` rule. */
 export function sourceChip(n: NodeResult): string {
   const source = n.source ?? "default";
@@ -112,6 +117,7 @@ export function Panel(props: PanelProps) {
   const onMinPath = new Set(m?.minPath ?? []);
   const editNode = editing && m ? m.perNode[editing] : undefined;
   const target = editNode ? editTarget(tab, editNode, layers, editOptions) : undefined;
+  const tiles = m ? tileTexts(tab, m) : undefined;
   const totalMarker = tab === "cost" ? convertedMarker(m, "total") : undefined;
   const perRunMarker = tab === "cost" ? convertedMarker(m, "perRun") : undefined;
   const seedOnly = m ? Object.values(m.perNode).some((n) => (n.source ?? "default") === "default") : false;
@@ -209,13 +215,13 @@ export function Panel(props: PanelProps) {
               <div class="tile">
                 <div class="tile-label">Minimum</div>
                 <div class="tile-value num">
-                  <Money text={fmt(tab, m.min, true)} marker={totalMarker} />
+                  <Money text={tiles!.min} marker={totalMarker} />
                 </div>
               </div>
               <div class="tile">
                 <div class="tile-label">Maximum</div>
                 <div class="tile-value num">
-                  <Money text={fmt(tab, m.max, true)} marker={totalMarker} />
+                  <Money text={tiles!.max} marker={totalMarker} />
                 </div>
               </div>
               <div class="tile">

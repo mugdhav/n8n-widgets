@@ -35,13 +35,14 @@ export function formatBadge(ms: number): string {
  * US dollars with sensible precision.
  *   0 -> "$0", 0.0016 -> "$0.0016", 0.00163 -> "$0.0016", 0.0004 -> "$0.0004", 0.5 -> "$0.50",
  *   12.345 -> "$12.35", 1234 -> "$1,234.00", Infinity -> "∞", < $0.000001 -> "<$0.000001".
+ * As a floor, a zero is a real lower bound and shows cents like any other amount: "≥ $0.00".
  */
 export function formatUsd(usd: number, opts?: FormatOptions): string {
   if (usd === Infinity) return prefix(INF, opts);
   if (!Number.isFinite(usd) || usd < 0) return "–";
   let text: string;
   if (usd === 0) {
-    text = "$0";
+    text = opts?.floor ? "$0.00" : "$0";
   } else if (usd < 0.000001) {
     text = "<$0.000001";
   } else if (usd < 1) {
