@@ -12,9 +12,12 @@ export const EXTENSION_DIR = resolve(REPO_ROOT, "packages/extension/.output/chro
 
 /**
  * Persistent Chromium profile. SENSITIVE: after `login` it holds the owner's n8n session
- * cookies. Gitignored; delete the folder to log out (see README).
+ * cookies. Gitignored; delete the folder to log out (see README). Set `N8N_E2E_PROFILE_DIR`
+ * to use a profile elsewhere (for example from a git worktree).
  */
-export const DEFAULT_PROFILE_DIR = resolve(E2E_DIR, ".profile");
+export const DEFAULT_PROFILE_DIR = process.env.N8N_E2E_PROFILE_DIR?.trim()
+  ? resolve(process.env.N8N_E2E_PROFILE_DIR.trim())
+  : resolve(E2E_DIR, ".profile");
 
 /** Screenshots written by the tests. Gitignored. */
 export const ARTIFACTS_DIR = resolve(E2E_DIR, "artifacts");

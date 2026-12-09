@@ -9,6 +9,18 @@ import { ARTIFACTS_DIR, n8nTestUrl } from "../src/paths";
 const BASE = n8nTestUrl();
 /** Custom element tag WXT creates for `createShadowRootUi({ name })`. */
 const HOST = "n8n-run-estimator";
+/** Pages n8n shows when there is no session. */
+const SIGNIN = /\/(signin|login|signup|setup)/;
+/**
+ * Canvas-ready signals in the n8n 2.x/3.x editor (Vue Flow canvas): a rendered node, or the
+ * empty-canvas "add first step" button on /workflow/new.
+ */
+const CANVAS_READY = [
+  '[data-test-id="canvas"] .vue-flow__node',
+  '[data-test-id="canvas-node"]',
+  '[data-test-id="canvas-plus-button"]',
+  '[data-test-id="canvas-add-button"]',
+].join(", ");
 
 test.describe.serial("n8n Cloud editor", () => {
   test.skip(!BASE, "N8N_TEST_URL is not set");
@@ -29,9 +41,14 @@ test.describe.serial("n8n Cloud editor", () => {
       if (fromExtension(err.stack ?? "", err.message)) extErrors.push(err.message);
     });
     await page.goto(`${BASE}/home/workflows`, { waitUntil: "domcontentloaded" });
-    // Without a session n8n redirects to its sign-in page. Only the URL is inspected.
-    await page.waitForURL((u) => /\/(home|signin|login|signup|setup)/.test(u.pathname), { timeout: 20_000 }).catch(() => undefined);
-    loggedIn = !/\/(signin|login|signup|setup)/.test(new URL(page.url()).pathname);
+    // Without a session n8n redirects client-side to its sign-in page, after the first paint of
+    // /home/workflows. So wait for a sign-in URL for a few seconds instead of accepting /home at
+    // once. Only the URL is inspected.
+    const redirected = await page
+      .waitForURL((u) => SIGNIN.test(u.pathname), { timeout: 8_000 })
+      .then(() => true)
+      .catch(() => false);
+    loggedIn = !redirected && !SIGNIN.test(new URL(page.url()).pathname);
   });
 
   test.afterAll(async () => {
@@ -64,6 +81,8 @@ test.describe.serial("n8n Cloud editor", () => {
     );
     expect(inShadow, "pill lives in the host's shadow root").toBe(true);
     expect(extErrors).toEqual([]);
+    // The pill mounts before the canvas has rendered: wait for canvas content before the shot.
+    await page.locator(CANVAS_READY).first().waitFor({ state: "visible", timeout: 20_000 });
     await page.screenshot({ path: join(ARTIFACTS_DIR, "n8n-workflow-new.png") });
   });
 
