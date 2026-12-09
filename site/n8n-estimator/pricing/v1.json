@@ -1,0 +1,1021 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-09T00:00:00Z",
+  "currency": "USD",
+  "entries": {
+    "openai:gpt-6.2-astra": {
+      "rule": "perToken",
+      "provider": "openai",
+      "label": "GPT-6.2 Astra",
+      "inputPerMTok": 8,
+      "outputPerMTok": 40,
+      "cachedInputPerMTok": 0.4,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "notes": "Short-context (<=272K input tokens) standard-tier price. Long-context requests cost more; see source."
+    },
+    "openai:gpt-6.2-sol": {
+      "rule": "perToken",
+      "provider": "openai",
+      "label": "GPT-6.2 Sol",
+      "inputPerMTok": 2,
+      "outputPerMTok": 10,
+      "cachedInputPerMTok": 0.1,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "notes": "Short-context (<=272K input tokens) standard-tier price. Long-context requests cost more; see source."
+    },
+    "openai:gpt-6-astra": {
+      "rule": "perToken",
+      "provider": "openai",
+      "label": "GPT-6 Astra",
+      "inputPerMTok": 10,
+      "outputPerMTok": 50,
+      "cachedInputPerMTok": 1,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "notes": "Short-context (<=272K input tokens) standard-tier price. Long-context requests cost more; see source."
+    },
+    "openai:gpt-6.1-sol": {
+      "rule": "perToken",
+      "provider": "openai",
+      "label": "GPT-6.1 Sol",
+      "inputPerMTok": 2,
+      "outputPerMTok": 10,
+      "cachedInputPerMTok": 0.1,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "notes": "Short-context (<=272K input tokens) standard-tier price. Long-context requests cost more; see source."
+    },
+    "openai:gpt-6.1-terra": {
+      "rule": "perToken",
+      "provider": "openai",
+      "label": "GPT-6.1 Terra",
+      "inputPerMTok": 1,
+      "outputPerMTok": 5,
+      "cachedInputPerMTok": 0.05,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "notes": "Short-context (<=272K input tokens) standard-tier price. Long-context requests cost more; see source."
+    },
+    "openai:gpt-6-sol": {
+      "rule": "perToken",
+      "provider": "openai",
+      "label": "GPT-6 Sol",
+      "inputPerMTok": 2,
+      "outputPerMTok": 10,
+      "cachedInputPerMTok": 0.2,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "notes": "Short-context (<=272K input tokens) standard-tier price. Long-context requests cost more; see source."
+    },
+    "openai:gpt-6-luna": {
+      "rule": "perToken",
+      "provider": "openai",
+      "label": "GPT-6 Luna",
+      "inputPerMTok": 0.1,
+      "outputPerMTok": 0.5,
+      "cachedInputPerMTok": 0.01,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "notes": "Short-context (<=272K input tokens) standard-tier price. Long-context requests cost more; see source."
+    },
+    "openai:gpt-5.6-sol": {
+      "rule": "perToken",
+      "provider": "openai",
+      "label": "GPT-5.6 Sol",
+      "inputPerMTok": 5,
+      "outputPerMTok": 30,
+      "cachedInputPerMTok": 0.5,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "notes": "Short-context (<=272K input tokens) standard-tier price. Long-context requests cost more; see source."
+    },
+    "openai:gpt-5.6-terra": {
+      "rule": "perToken",
+      "provider": "openai",
+      "label": "GPT-5.6 Terra",
+      "inputPerMTok": 2,
+      "outputPerMTok": 12,
+      "cachedInputPerMTok": 0.2,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "notes": "Short-context (<=272K input tokens) standard-tier price. Long-context requests cost more; see source."
+    },
+    "openai:gpt-5.6-luna": {
+      "rule": "perToken",
+      "provider": "openai",
+      "label": "GPT-5.6 Luna",
+      "inputPerMTok": 0.2,
+      "outputPerMTok": 1.2,
+      "cachedInputPerMTok": 0.02,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "notes": "Short-context (<=272K input tokens) standard-tier price. Long-context requests cost more; see source."
+    },
+    "openai:gpt-5.5": {
+      "rule": "perToken",
+      "provider": "openai",
+      "label": "GPT-5.5",
+      "inputPerMTok": 5,
+      "outputPerMTok": 30,
+      "cachedInputPerMTok": 0.5,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "notes": "Short-context (<=272K input tokens) standard-tier price. Long-context requests cost more; see source."
+    },
+    "openai:gpt-5.5-pro": {
+      "rule": "perToken",
+      "provider": "openai",
+      "label": "GPT-5.5 Pro",
+      "inputPerMTok": 30,
+      "outputPerMTok": 180,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "notes": "Short-context (<=272K input tokens) standard-tier price. Long-context requests cost more; see source. No cached-input price listed."
+    },
+    "openai:gpt-5.4": {
+      "rule": "perToken",
+      "provider": "openai",
+      "label": "GPT-5.4",
+      "inputPerMTok": 2.5,
+      "outputPerMTok": 15,
+      "cachedInputPerMTok": 0.25,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "notes": "Short-context (<=272K input tokens) standard-tier price. Long-context requests cost more; see source."
+    },
+    "openai:gpt-5.4-mini": {
+      "rule": "perToken",
+      "provider": "openai",
+      "label": "GPT-5.4 mini",
+      "inputPerMTok": 0.75,
+      "outputPerMTok": 4.5,
+      "cachedInputPerMTok": 0.075,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing"
+    },
+    "openai:gpt-5.4-nano": {
+      "rule": "perToken",
+      "provider": "openai",
+      "label": "GPT-5.4 nano",
+      "inputPerMTok": 0.2,
+      "outputPerMTok": 1.25,
+      "cachedInputPerMTok": 0.02,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "notes": "Marked deprecated on the OpenAI pricing page."
+    },
+    "openai:gpt-5.2": {
+      "rule": "perToken",
+      "provider": "openai",
+      "label": "GPT-5.2",
+      "inputPerMTok": 1.75,
+      "outputPerMTok": 14,
+      "cachedInputPerMTok": 0.175,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing"
+    },
+    "openai:gpt-5.1": {
+      "rule": "perToken",
+      "provider": "openai",
+      "label": "GPT-5.1",
+      "inputPerMTok": 1.25,
+      "outputPerMTok": 10,
+      "cachedInputPerMTok": 0.125,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "notes": "Marked deprecated on the OpenAI pricing page."
+    },
+    "openai:gpt-5": {
+      "rule": "perToken",
+      "provider": "openai",
+      "label": "GPT-5",
+      "inputPerMTok": 1.25,
+      "outputPerMTok": 10,
+      "cachedInputPerMTok": 0.125,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "notes": "Marked deprecated on the OpenAI pricing page."
+    },
+    "openai:gpt-5-mini": {
+      "rule": "perToken",
+      "provider": "openai",
+      "label": "GPT-5 mini",
+      "inputPerMTok": 0.25,
+      "outputPerMTok": 2,
+      "cachedInputPerMTok": 0.025,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "notes": "Marked deprecated on the OpenAI pricing page."
+    },
+    "openai:gpt-5-nano": {
+      "rule": "perToken",
+      "provider": "openai",
+      "label": "GPT-5 nano",
+      "inputPerMTok": 0.05,
+      "outputPerMTok": 0.4,
+      "cachedInputPerMTok": 0.005,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "notes": "Marked deprecated on the OpenAI pricing page."
+    },
+    "openai:gpt-4.1": {
+      "rule": "perToken",
+      "provider": "openai",
+      "label": "GPT-4.1",
+      "inputPerMTok": 2,
+      "outputPerMTok": 8,
+      "cachedInputPerMTok": 0.5,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "notes": "Marked deprecated on the OpenAI pricing page."
+    },
+    "openai:gpt-4.1-mini": {
+      "rule": "perToken",
+      "provider": "openai",
+      "label": "GPT-4.1 mini",
+      "inputPerMTok": 0.4,
+      "outputPerMTok": 1.6,
+      "cachedInputPerMTok": 0.1,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "notes": "Marked deprecated on the OpenAI pricing page."
+    },
+    "openai:gpt-4o": {
+      "rule": "perToken",
+      "provider": "openai",
+      "label": "GPT-4o",
+      "inputPerMTok": 2.5,
+      "outputPerMTok": 10,
+      "cachedInputPerMTok": 1.25,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "notes": "Marked deprecated on the OpenAI pricing page."
+    },
+    "openai:gpt-4o-mini": {
+      "rule": "perToken",
+      "provider": "openai",
+      "label": "GPT-4o mini",
+      "inputPerMTok": 0.15,
+      "outputPerMTok": 0.6,
+      "cachedInputPerMTok": 0.075,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "notes": "Marked deprecated on the OpenAI pricing page."
+    },
+    "openai:o3": {
+      "rule": "perToken",
+      "provider": "openai",
+      "label": "o3",
+      "inputPerMTok": 2,
+      "outputPerMTok": 8,
+      "cachedInputPerMTok": 0.5,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "notes": "Marked deprecated on the OpenAI pricing page."
+    },
+    "anthropic:claude-fable-5-2": {
+      "rule": "perToken",
+      "provider": "anthropic",
+      "label": "Claude Fable 5.2",
+      "inputPerMTok": 8,
+      "outputPerMTok": 40,
+      "cachedInputPerMTok": 0.2,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "notes": "Base input / cache hit / output, global endpoint."
+    },
+    "anthropic:claude-mythos-5-2": {
+      "rule": "perToken",
+      "provider": "anthropic",
+      "label": "Claude Mythos 5.2",
+      "inputPerMTok": 8,
+      "outputPerMTok": 40,
+      "cachedInputPerMTok": 0.2,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "notes": "Base input / cache hit / output, global endpoint. Limited availability (verified organizations only)."
+    },
+    "anthropic:claude-fable-5-1": {
+      "rule": "perToken",
+      "provider": "anthropic",
+      "label": "Claude Fable 5.1",
+      "inputPerMTok": 10,
+      "outputPerMTok": 50,
+      "cachedInputPerMTok": 0.25,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "notes": "Base input / cache hit / output, global endpoint."
+    },
+    "anthropic:claude-mythos-5-1": {
+      "rule": "perToken",
+      "provider": "anthropic",
+      "label": "Claude Mythos 5.1",
+      "inputPerMTok": 10,
+      "outputPerMTok": 50,
+      "cachedInputPerMTok": 0.25,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "notes": "Base input / cache hit / output, global endpoint. Limited availability (verified organizations only)."
+    },
+    "anthropic:claude-fable-5": {
+      "rule": "perToken",
+      "provider": "anthropic",
+      "label": "Claude Fable 5",
+      "inputPerMTok": 10,
+      "outputPerMTok": 50,
+      "cachedInputPerMTok": 1,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "notes": "Base input / cache hit / output, global endpoint."
+    },
+    "anthropic:claude-mythos-5": {
+      "rule": "perToken",
+      "provider": "anthropic",
+      "label": "Claude Mythos 5",
+      "inputPerMTok": 10,
+      "outputPerMTok": 50,
+      "cachedInputPerMTok": 1,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "notes": "Base input / cache hit / output, global endpoint. Limited availability (verified organizations only)."
+    },
+    "anthropic:claude-opus-5-5": {
+      "rule": "perToken",
+      "provider": "anthropic",
+      "label": "Claude Opus 5.5",
+      "inputPerMTok": 4,
+      "outputPerMTok": 20,
+      "cachedInputPerMTok": 0.2,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "notes": "Base input / cache hit / output, global endpoint."
+    },
+    "anthropic:claude-opus-5": {
+      "rule": "perToken",
+      "provider": "anthropic",
+      "label": "Claude Opus 5",
+      "inputPerMTok": 5,
+      "outputPerMTok": 25,
+      "cachedInputPerMTok": 0.5,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "notes": "Base input / cache hit / output, global endpoint."
+    },
+    "anthropic:claude-opus-4-8": {
+      "rule": "perToken",
+      "provider": "anthropic",
+      "label": "Claude Opus 4.8",
+      "inputPerMTok": 5,
+      "outputPerMTok": 25,
+      "cachedInputPerMTok": 0.5,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "notes": "Base input / cache hit / output, global endpoint."
+    },
+    "anthropic:claude-opus-4-7": {
+      "rule": "perToken",
+      "provider": "anthropic",
+      "label": "Claude Opus 4.7",
+      "inputPerMTok": 5,
+      "outputPerMTok": 25,
+      "cachedInputPerMTok": 0.5,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "notes": "Base input / cache hit / output, global endpoint."
+    },
+    "anthropic:claude-opus-4-6": {
+      "rule": "perToken",
+      "provider": "anthropic",
+      "label": "Claude Opus 4.6",
+      "inputPerMTok": 5,
+      "outputPerMTok": 25,
+      "cachedInputPerMTok": 0.5,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "notes": "Base input / cache hit / output, global endpoint."
+    },
+    "anthropic:claude-opus-4-5": {
+      "rule": "perToken",
+      "provider": "anthropic",
+      "label": "Claude Opus 4.5",
+      "inputPerMTok": 5,
+      "outputPerMTok": 25,
+      "cachedInputPerMTok": 0.5,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "notes": "Base input / cache hit / output, global endpoint."
+    },
+    "anthropic:claude-sonnet-5-5": {
+      "rule": "perToken",
+      "provider": "anthropic",
+      "label": "Claude Sonnet 5.5",
+      "inputPerMTok": 2,
+      "outputPerMTok": 10,
+      "cachedInputPerMTok": 0.1,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "notes": "Base input / cache hit / output, global endpoint."
+    },
+    "anthropic:claude-sonnet-5": {
+      "rule": "perToken",
+      "provider": "anthropic",
+      "label": "Claude Sonnet 5",
+      "inputPerMTok": 2,
+      "outputPerMTok": 10,
+      "cachedInputPerMTok": 0.2,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "notes": "Base input / cache hit / output, global endpoint."
+    },
+    "anthropic:claude-sonnet-4-6": {
+      "rule": "perToken",
+      "provider": "anthropic",
+      "label": "Claude Sonnet 4.6",
+      "inputPerMTok": 3,
+      "outputPerMTok": 15,
+      "cachedInputPerMTok": 0.3,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "notes": "Base input / cache hit / output, global endpoint."
+    },
+    "anthropic:claude-sonnet-4-5": {
+      "rule": "perToken",
+      "provider": "anthropic",
+      "label": "Claude Sonnet 4.5",
+      "inputPerMTok": 3,
+      "outputPerMTok": 15,
+      "cachedInputPerMTok": 0.3,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "notes": "Base input / cache hit / output, global endpoint."
+    },
+    "anthropic:claude-haiku-5-5": {
+      "rule": "perToken",
+      "provider": "anthropic",
+      "label": "Claude Haiku 5.5",
+      "inputPerMTok": 0.1,
+      "outputPerMTok": 0.5,
+      "cachedInputPerMTok": 0.01,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "notes": "Base input / cache hit / output, global endpoint. Price for prompts up to 100,000 tokens. Prompts over 100,000 tokens: $0.50 input / $0.05 cache hit / $2.50 output per MTok."
+    },
+    "anthropic:claude-haiku-4-5": {
+      "rule": "perToken",
+      "provider": "anthropic",
+      "label": "Claude Haiku 4.5",
+      "inputPerMTok": 1,
+      "outputPerMTok": 5,
+      "cachedInputPerMTok": 0.1,
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "notes": "Base input / cache hit / output, global endpoint."
+    },
+    "host:ipqualityscore.com": {
+      "rule": "planBased",
+      "provider": "ipqualityscore",
+      "label": "IPQualityScore API",
+      "note": "Subscription with a lookup allowance. The official plans page shows 1,000 free lookups and publishes no per-lookup price.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://www.ipqualityscore.com/plans"
+    },
+    "host:ip-api.com": {
+      "rule": "planBased",
+      "provider": "ip-api",
+      "label": "ip-api.com (free endpoint)",
+      "note": "Free endpoint: 45 requests/minute, non-commercial use only.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://members.ip-api.com/"
+    },
+    "host:pro.ip-api.com": {
+      "rule": "planBased",
+      "provider": "ip-api",
+      "label": "ip-api.com Pro",
+      "note": "Flat subscription with unlimited requests: EUR 13.3/month when paid for 12 months (excl. VAT). No per-call cost.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://members.ip-api.com/"
+    },
+    "gmail:send": {
+      "rule": "planBased",
+      "provider": "gmail",
+      "label": "Gmail send",
+      "note": "Included in the Google account or Workspace plan. Gmail limits sending to 500 emails/day and 500 recipients/message.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://support.google.com/mail/answer/22839"
+    },
+    "smtp:send": {
+      "rule": "planBased",
+      "provider": "smtp",
+      "label": "SMTP send (Send Email node)",
+      "note": "Cost depends on the user's own SMTP provider plan.",
+      "source": "default",
+      "asOf": "2026-11-26",
+      "sourceUrl": "https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.sendemail/"
+    },
+    "n8n:formTrigger": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "n8n Form Trigger",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:form": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "n8n Form",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:dataTable": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "n8n Data Table",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:set": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Set (Edit Fields)",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:if": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "If",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:merge": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Merge",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:wait": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Wait",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:respondToWebhook": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Respond to Webhook",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:switch": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Switch",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:code": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Code",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:noOp": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "No Operation",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:stickyNote": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Sticky Note",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:trigger": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Trigger (any)",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:executeWorkflow": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Execute Sub-workflow",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:splitInBatches": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Loop Over Items (Split in Batches)",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:limit": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Limit",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:aggregate": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Aggregate",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:filter": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Filter",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:sort": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Sort",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:removeDuplicates": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Remove Duplicates",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:splitOut": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Split Out",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:summarize": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Summarize",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:dateTime": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Date & Time",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:crypto": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Crypto",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:html": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "HTML",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:xml": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "XML",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:markdown": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Markdown",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:compareDatasets": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Compare Datasets",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:renameKeys": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Rename Keys",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:itemLists": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Item Lists (legacy)",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:stopAndError": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Stop and Error",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:executionData": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Execution Data",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:convertToFile": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Convert to File",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:extractFromFile": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Extract from File",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:compression": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Compression",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:readWriteFile": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Read/Write Files from Disk",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:debugHelper": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Debug Helper",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:jwt": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "JWT",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:totp": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "TOTP",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:executeCommand": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Execute Command",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:function": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Function (legacy)",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:functionItem": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "Function Item (legacy)",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n:htmlExtract": {
+      "rule": "free",
+      "provider": "n8n",
+      "label": "HTML Extract (legacy)",
+      "note": "n8n built-in node. No per-call cost; n8n bills per workflow execution, not per step.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n-cloud:starter": {
+      "rule": "planBased",
+      "provider": "n8n",
+      "label": "n8n Starter",
+      "note": "EUR 20/month billed annually, 2500 workflow executions/month.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n-cloud:pro": {
+      "rule": "planBased",
+      "provider": "n8n",
+      "label": "n8n Pro",
+      "note": "EUR 50/month billed annually, 10000 workflow executions/month.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    },
+    "n8n-cloud:business": {
+      "rule": "planBased",
+      "provider": "n8n",
+      "label": "n8n Business",
+      "note": "EUR 667/month billed annually, 40000 workflow executions/month. Listed as self-hosted only.",
+      "source": "default",
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing"
+    }
+  },
+  "cloudPlans": {
+    "starter": {
+      "label": "Starter",
+      "currency": "EUR",
+      "pricePerMonth": 20,
+      "billing": "annual",
+      "includedExecutions": 2500,
+      "hostedOnCloud": true,
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing",
+      "notes": "Monthly-billing price and USD price not shown on the page. Overage charges may apply."
+    },
+    "pro": {
+      "label": "Pro",
+      "currency": "EUR",
+      "pricePerMonth": 50,
+      "billing": "annual",
+      "includedExecutions": 10000,
+      "hostedOnCloud": true,
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing",
+      "notes": "Monthly-billing price and USD price not shown on the page. Overage charges may apply."
+    },
+    "business": {
+      "label": "Business",
+      "currency": "EUR",
+      "pricePerMonth": 667,
+      "billing": "annual",
+      "includedExecutions": 40000,
+      "hostedOnCloud": false,
+      "asOf": "2026-12-09",
+      "sourceUrl": "https://n8n.io/pricing",
+      "notes": "Monthly-billing price and USD price not shown on the page. Overage charges may apply. Self-hosted only; n8n Cloud hosting is waitlisted."
+    }
+  },
+  "fxRates": {
+    "EUR/USD": {
+      "rate": 1.0846,
+      "asOf": "2026-12-08",
+      "sourceUrl": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"
+    }
+  }
+}
