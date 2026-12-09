@@ -52,4 +52,6 @@ Template credits are in `fixtures/templates/CREDITS.md`. The UI spec is in `docs
 
 ## License
 
-MIT
+Copyright 2026 Mugdha Vairagade, contact@vmugdha.in.
+
+Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
