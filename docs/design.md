@@ -1,4 +1,4 @@
-# UI design spec (from `media/canvas-mockup@2x.png`)
+# UI design spec (from `Estimator widget on the canvas@2x.png`)
 
 Author: Mugdha Vairagade. The source mockup is in the repo root, and its values are samples.
 

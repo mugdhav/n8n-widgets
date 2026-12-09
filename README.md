@@ -1,4 +1,4 @@
-<p align="center"><img src="media/header.jpg" alt="n8n Run Estimator: the Run estimate panel and the time and cost pill on an n8n canvas" width="100%"></p>
+<p align="center"><img src="docs/assets/header.jpg" alt="n8n Run Estimator: the Run estimate panel and the time and cost pill on an n8n canvas" width="100%"></p>
 
 # n8n Run Estimator
 
@@ -12,9 +12,9 @@ It is for every n8n user: n8n Cloud workspaces now, and self-hosted n8n later.
 
 ## Demo
 
-<video src="media/demo.mp4" controls muted width="100%"></video>
+<video src="docs/assets/demo.mp4" controls muted width="100%"></video>
 
-If the player does not load, [watch the demo clip](media/demo.mp4).
+If the player does not load, [watch the demo clip](docs/assets/demo.mp4).
 
 ## Packages
 
