@@ -20,6 +20,7 @@ If the player does not load, [watch it on YouTube](https://go.vmugdha.in/974).
 
 ## Get started
 
+- **[Download the widget](https://github.com/mugdhav/n8n-widgets/releases/latest/download/n8n-run-estimator.zip)** (first release coming). Install steps are in the user guide.
 - **[Want to use the widget?](docs/user/GUIDE.md)** Plain-language guide for n8n users.
 - **[Want to contribute to or extend the widget?](docs/developer/README.md)** Developer guide, with the repo map, how to run it, and the rules for pull requests.
 

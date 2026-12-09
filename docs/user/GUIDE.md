@@ -15,7 +15,6 @@ The numbers sit on the n8n canvas. A small bar shows the time and cost. Click it
 > **Early version.** Some parts are still being built.
 > - It is not in the Chrome Web Store yet, and there is no download file yet.
 > - It does not read your open workflow yet. For now the bar shows demo numbers.
-> - Daily price updates are not switched on yet.
 
 ## Install
 
@@ -26,7 +25,7 @@ You need Chrome on a computer. Other browsers based on Chrome may work. They are
 2. Click **Add to Chrome**.
 
 **From a download file (until the store version is ready)**
-1. Download the zip file from the [Releases page](https://github.com/mugdhav/n8n-widgets/releases).
+1. **[Download the zip file](https://github.com/mugdhav/n8n-widgets/releases/latest/download/n8n-run-estimator.zip)**.
 2. Unzip it into a folder you will keep. Do not delete the folder later.
 3. In Chrome, type `chrome://extensions` in the address bar and press Enter.
 4. Turn on **Developer mode** at the top right.
@@ -74,19 +73,17 @@ Click **Reset** to go back. Your numbers always win over the built-in ones.
 ## Where do the prices come from?
 
 1. **Built in.** The extension comes with a price list. It works right away. You do not set up anything.
-2. **Updates.** About once a day, the extension looks for a newer price list at `www.vmugdha.in/n8n-estimator/pricing/v1.json`. If it finds one, it uses it. If the site is down, it keeps the last list. The newest list always wins.
+2. **New versions.** When prices change, a new version of the extension carries the new list. Each price shows its date.
 3. **Yours.** Prices you type in always win.
-
-The daily update does not send your workflows or any personal data. It only asks for the list.
 
 These are list prices. Each price shows its source and date.
 
 ## Your privacy
 
 - Your workflow stays in your browser.
+- The extension makes no requests to outside sites.
 - Your edited numbers are saved in Chrome. If Chrome sync is on, they sync with your Google account.
 - The extension does not read your passwords or keys.
-- The only outside request is the daily price list. The site owner can see the usual web request, such as your IP address.
 
 ## Good to know
 

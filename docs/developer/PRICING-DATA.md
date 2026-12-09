@@ -20,7 +20,7 @@ Data flows one way: **published list → `seed.json`**. Nothing in this repo wri
 4. If both exist, use the one with the later `generatedAt`. An older table never replaces a newer one.
 5. Apply user and calibrated values on top (`mergeTables`).
 
-> **Status:** steps 2 to 4 are not built yet (task W4-A). `fetchRemote` is a stub. Today the extension uses the snapshot only.
+> **Status:** the first release (MVP) does not download prices. Steps 2 to 4 are planned for a later version (task W4-A, `fetchRemote` is a stub). Today the extension uses the bundled snapshot only. The published list is kept ready for that version.
 
 ## Format
 
