@@ -13,3 +13,6 @@ packages/e2e/.profile/
 packages/e2e/artifacts/
 packages/e2e/test-results/
 packages/e2e/playwright-report/
+
+# Private, local-only material. Never commit. Handoffs, loop plans/state, session logs, raw media, keys.
+secret_local/
