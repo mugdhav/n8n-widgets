@@ -59,6 +59,8 @@ export interface PanelProps {
   /** "Show node badges"; uncontrolled when absent. */
   badges?: boolean;
   onBadgesChange?: (on: boolean) => void;
+  /** One small line under the footer (e.g. "n8n 2.49.8: best effort"). */
+  note?: string;
 }
 
 interface Message {
@@ -99,7 +101,7 @@ function initialDraft(t: EditTarget): Record<string, string> {
 }
 
 export function Panel(props: PanelProps) {
-  const { estimate, rowOrder, onClose, onSave, onReset, editOptions } = props;
+  const { estimate, rowOrder, onClose, onSave, onReset, editOptions, note } = props;
   const layers = props.layers ?? FALLBACK_LAYERS;
   const [tab, setTab] = useState<TabId>("time");
   const [editing, setEditing] = useState<string | null>(null);
@@ -309,6 +311,7 @@ export function Panel(props: PanelProps) {
             {tab === "cost" ? "Estimates, not bills" : seedOnly ? "Seed values are assumptions" : "Estimates, not predictions"}
           </span>
         </footer>
+        {note && <div class="panel-note">{note}</div>}
       </div>
     </section>
   );

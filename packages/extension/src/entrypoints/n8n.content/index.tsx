@@ -1,7 +1,8 @@
 // Author: Mugdha Vairagade
 // Content script for n8n Cloud. Silent no-op unless the page is a workflow editor.
 // n8n is an SPA, so we watch the URL and mount / unmount as the user navigates.
-// The workflow comes from MockWorkflowSource until the live source lands (W3-B).
+// The workflow is the one open in the editor: the page-context reader (n8n-reader.content.ts)
+// posts it, LiveWorkflowSource receives it. MockWorkflowSource is dev/test only (WXT_ESTIMATOR_SOURCE=mock).
 import { render } from "preact";
 import { defineContentScript } from "wxt/utils/define-content-script";
 import type { ContentScriptContext } from "wxt/utils/content-script-context";
@@ -10,12 +11,16 @@ import {
   type ShadowRootContentScriptUi,
 } from "wxt/utils/content-script-ui/shadow-root";
 import { N8N_CLOUD_MATCH, isEditorUrl } from "../../lib/url";
-import { MockWorkflowSource, createEstimator, type Estimator } from "../../estimator";
+import { createBridgeClient, type BridgeClient } from "../../adapter";
+import { LiveWorkflowSource, MockWorkflowSource, createEstimator, type Estimator, type WorkflowSource } from "../../estimator";
 import { createOverrideStore } from "../../storage";
 import { chromeBackend } from "../../storage/chrome";
 import { LiveApp } from "../../ui/App";
 import { loadBadges, saveBadges } from "../../ui/prefs";
 import "../../ui/styles.css";
+
+/** Dev/test only: a build with WXT_ESTIMATOR_SOURCE=mock estimates the built-in demo workflow. */
+const USE_MOCK = (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.WXT_ESTIMATOR_SOURCE === "mock";
 
 /** Fallback URL poll interval for SPA navigation. */
 const URL_POLL_MS = 500;
@@ -39,12 +44,16 @@ function watchEditor(ctx: ContentScriptContext): void {
   let mounted = false;
   let lastHref = "";
   let estimator: Estimator | undefined;
+  let bridge: BridgeClient | undefined;
 
   async function mountApp(container: HTMLElement): Promise<void> {
     const backend = chromeBackend();
     const store = createOverrideStore(backend);
     const host = location.host;
-    const est = createEstimator({ source: new MockWorkflowSource(), store, host });
+    bridge?.dispose();
+    bridge = USE_MOCK ? undefined : createBridgeClient(window);
+    const source: WorkflowSource = bridge ? new LiveWorkflowSource(bridge) : new MockWorkflowSource();
+    const est = createEstimator({ source, store, host });
     estimator = est;
     await store.touchHost(host).catch(() => undefined);
     const badges = await loadBadges(backend.local, host).catch(() => true);
@@ -77,6 +86,8 @@ function watchEditor(ctx: ContentScriptContext): void {
       onRemove(container) {
         estimator?.stop();
         estimator = undefined;
+        bridge?.dispose();
+        bridge = undefined;
         if (container) render(null, container);
       },
     });

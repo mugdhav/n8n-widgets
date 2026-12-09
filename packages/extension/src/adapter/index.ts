@@ -4,7 +4,8 @@
  *
  * ALL n8n coupling goes here, and nowhere else in the extension:
  * - public API (`/api/v1/workflows/:id`) and internal `/rest` calls,
- * - the live-edit path (Pinia store read from the Vue app on `#app`, via an injected page script),
+ * - the live-edit path (W3-B, done): `page-reader.ts` reads the Pinia stores of the Vue app on `#app`
+ *   from a MAIN-world script; `bridge-client.ts` receives its snapshots in the content script,
  * - canvas DOM selectors and transforms for node badges,
  * - provider detection from node type and credential type/name (never credential values).
  *
@@ -25,3 +26,18 @@ export {
   type ProviderKind,
   type ProviderMatch,
 } from "./providers";
+export {
+  BRIDGE_CHANNEL,
+  classifyVersion,
+  toWorkflow,
+  unsupportedText,
+  type ReadResult,
+  type Support,
+  type UnsupportedReason,
+  type UnsupportedText,
+  type WireWorkflow,
+} from "./wire";
+export { readEditorState } from "./read-editor";
+export { createBridgeClient, type BridgeClient, type ClientEnv } from "./bridge-client";
+// The page-context half (`page-reader.ts`) is imported directly by the MAIN-world entrypoint so
+// that it does not pull zod or the content-script code into the page.

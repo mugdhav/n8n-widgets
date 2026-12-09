@@ -1,17 +1,37 @@
 // Author: Mugdha Vairagade
-// Where the estimator gets the workflow from. The live source (the n8n editor store, via
-// the adapter) comes in W3-B; until then the content script uses MockWorkflowSource.
+// Where the estimator gets the workflow from. The live source (the open workflow in the n8n
+// editor, read through the adapter) is in live.ts. MockWorkflowSource below is for tests and
+// development only: the content script uses it only when the build sets
+// WXT_ESTIMATOR_SOURCE=mock.
 import type { N8nWorkflow } from "@n8n-est/core";
+import type { Support, UnsupportedReason } from "../adapter";
 
 export interface WorkflowSnapshot {
   workflow: N8nWorkflow;
   /** Needed for "This workflow" and "This node" overrides. */
   workflowId?: string;
+  /** The n8n version the workflow was read from, when the source knows it. */
+  n8nVersion?: string;
+  support?: Support;
+}
+
+/** The source could not read the workflow: show a notice, not numbers. */
+export interface UnsupportedInfo {
+  reason: UnsupportedReason;
+  /** Pill label, e.g. "Not tested on this version". */
+  title: string;
+  /** Panel text. */
+  detail: string;
+  n8nVersion?: string;
+}
+
+export interface UnsupportedSnapshot {
+  unsupported: UnsupportedInfo;
 }
 
 export interface WorkflowSource {
-  /** The current workflow, or undefined when none is open (yet). */
-  get(): Promise<WorkflowSnapshot | undefined>;
+  /** The current workflow, an unsupported notice, or undefined when none is open (yet). */
+  get(): Promise<WorkflowSnapshot | UnsupportedSnapshot | undefined>;
   /** Called whenever the workflow may have changed. Returns the unsubscribe function. */
   subscribe(cb: () => void): () => void;
 }
