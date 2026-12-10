@@ -90,12 +90,6 @@ On the **Cost** tab, the same box edits the price, with its unit. If you pay per
 
 **Tip on assumed items.** This workflow has no Loop node, so the **Loops** tile shows `none`. If you loop over many emails with Loop Over Items, the engine assumes 1 item unless you pin data. The tile then shows `×N (assumed)`. Pin sample data on the trigger, or set the assumed item count (the playground has an "Assumed items" box), so the lookups are counted once per email.
 
-## Canvas view
-
-![Canvas view](./img/3-canvas.png)
-
-(screenshot added after end-to-end testing)
-
 ## Read this first
 
 - The time values are seed floors. They are assumptions, not measurements. Change them in the panel when you know your own numbers.

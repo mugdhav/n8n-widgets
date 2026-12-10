@@ -12,9 +12,7 @@ It never runs your workflow. It only reads the workflow you have open.
 
 The numbers sit on the n8n canvas. A small bar shows the time and cost. Click it to see a list for each node.
 
-> **Early version.** Some parts are still being built.
-> - It is not in the Chrome Web Store yet, and there is no download file yet.
-> - It does not read your open workflow yet. For now the bar shows demo numbers.
+> **Early version.** It is not in the Chrome Web Store yet.
 
 ## Install
 
@@ -83,7 +81,8 @@ These are list prices. Each price shows its source and date.
 - Your workflow stays in your browser.
 - The extension makes no requests to outside sites.
 - Your edited numbers are saved in Chrome. If Chrome sync is on, they sync with your Google account.
-- The extension does not read your passwords or keys.
+- The extension does not read your saved credentials.
+- Details: [Privacy](../../PRIVACY.md).
 
 ## Good to know
 
