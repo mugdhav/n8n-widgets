@@ -23,7 +23,7 @@ You need Chrome on a computer. Other browsers based on Chrome may work. They are
 2. Click **Add to Chrome**.
 
 **From a download file (until the store version is ready)**
-1. **[Download the zip file](https://github.com/mugdhav/n8n-widgets/releases/latest/download/n8n-run-estimator.zip)**.
+1. Open the **[releases page](https://github.com/mugdhav/n8n-widgets/releases)**. Under the newest release, open **Assets** and download `n8n-run-estimator.zip`.
 2. Unzip it into a folder you will keep. Do not delete the folder later.
 3. In Chrome, type `chrome://extensions` in the address bar and press Enter.
 4. Turn on **Developer mode** at the top right.
