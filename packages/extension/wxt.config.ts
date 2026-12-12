@@ -10,7 +10,7 @@ export default defineConfig({
   manifestVersion: 3,
   targetBrowsers: ["chrome"],
   manifest: {
-    name: "n8n Run Estimator",
+    name: "Cost & Time Widget for n8n",
     description:
       "Static minimum run time and cost estimate on the n8n canvas. Nothing leaves your browser.",
     permissions: ["storage"],

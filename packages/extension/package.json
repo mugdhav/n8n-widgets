@@ -5,7 +5,7 @@
   "author": "Mugdha Vairagade <contact@vmugdha.in>",
   "license": "Apache-2.0",
   "type": "module",
-  "description": "n8n Run Estimator: static time and cost estimate on the n8n canvas.",
+  "description": "Cost & Time Widget for n8n: static time and cost estimate on the n8n canvas.",
   "scripts": {
     "dev": "wxt",
     "build": "wxt build",

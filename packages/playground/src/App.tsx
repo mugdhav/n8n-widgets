@@ -65,7 +65,7 @@ export function App() {
   return (
     <main class="layout">
       <section class="input-col">
-        <h1>n8n Run Estimator playground</h1>
+        <h1>Cost &amp; Time Widget for n8n playground</h1>
         <p class="lede">
           Paste a workflow export (or a <code>{"{ workflow: ... }"}</code> object from the templates API). Everything
           runs in this page; nothing is sent anywhere.

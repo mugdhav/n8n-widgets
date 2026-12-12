@@ -97,7 +97,7 @@ export function Options({ store }: { store: OverrideStore }) {
     <main>
       <header class="head">
         <div>
-          <h1>n8n Run Estimator</h1>
+          <h1>Cost &amp; Time Widget for n8n</h1>
           <p class="muted">Time floors and prices per n8n workspace. Seed values are assumptions, not measurements.</p>
         </div>
         <div class="host">

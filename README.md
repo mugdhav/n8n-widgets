@@ -1,6 +1,6 @@
-<p align="center"><img src="docs/assets/header.jpg" alt="n8n Run Estimator: the Run estimate panel and the time and cost pill on an n8n canvas" width="100%"></p>
+<p align="center"><img src="docs/assets/header.jpg" alt="Cost & Time Widget for n8n: the Run estimate panel and the time and cost pill on an n8n canvas" width="100%"></p>
 
-# n8n Run Estimator
+# Cost & Time Widget for n8n
 
 Author: Mugdha Vairagade
 
@@ -20,8 +20,7 @@ If the player does not load, [watch it on YouTube](https://go.vmugdha.in/974).
 
 ## Get started
 
-- **[Download the widget](https://github.com/mugdhav/n8n-widgets/releases/latest/download/n8n-run-estimator.zip)** (first release coming). Install steps are in the user guide.
-- **[Want to use the widget?](docs/user/GUIDE.md)** Plain-language guide for n8n users.
+- **[Want to use the widget?](docs/user/GUIDE.md)** Download, install and how to read the numbers, in plain language.
 - **[Want to contribute to or extend the widget?](docs/developer/README.md)** Developer guide, with the repo map, how to run it, and the rules for pull requests.
 
 ## License

@@ -1,4 +1,4 @@
-# n8n Run Estimator: user guide
+# Cost & Time Widget for n8n: user guide
 
 This guide is for people who use n8n. You do not need to be technical.
 
@@ -33,7 +33,7 @@ You need Chrome on a computer. Other browsers based on Chrome may work. They are
 1. Log in to n8n Cloud and open a workflow.
 2. Look at the bottom left of the canvas. The bar appears there.
 
-**Update:** download the new zip, replace the folder, and click the refresh icon on the extension card.
+**Update:** repeat the download and unzip steps into the same folder, then click the refresh icon on the extension card.
 **Remove:** on `chrome://extensions`, click **Remove**.
 
 **What it may access:** only n8n Cloud pages (`*.app.n8n.cloud`) and Chrome's storage for your settings. Self-hosted n8n is planned. The extension will then ask your permission for your address.

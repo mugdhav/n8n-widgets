@@ -1,6 +1,6 @@
 # Privacy
 
-n8n Run Estimator works entirely in your browser. It sends nothing to the author or to anyone else, and has no analytics or tracking.
+Cost & Time Widget for n8n works entirely in your browser. It sends nothing to the author or to anyone else, and has no analytics or tracking.
 
 ## What it reads
 
