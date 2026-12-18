@@ -38,8 +38,9 @@ Repeat the download and unzip steps into the same folder, then click the refresh
 ## Uninstall / Remove
 On `chrome://extensions`, click **Remove**.
 
-## What it may access
-Only n8n Cloud pages (`*.app.n8n.cloud`) and Chrome's storage for your settings. Self-hosted n8n is planned. The extension will then ask your permission for your address.
+## What does it access
+Only n8n Cloud pages (`*.app.n8n.cloud`) and Chrome's storage for your settings. 
+**Note:** Self-hosted n8n is planned. The extension will then ask your permission for your address.
 
 ## What you will see
 
