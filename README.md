@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/assets/header.jpg" alt="Cost & Time Widget for n8n: the Run estimate panel and the time and cost pill on an n8n canvas" width="100%"></p>
+<p align="center"><img src="docs/assets/CompleteEstimatesWorkflowbarExample.png" alt="Cost &amp; Time Widget for n8n: the time and cost bar with complete estimates on an n8n workflow" width="100%"></p>
 
 # Cost & Time Widget for n8n
 

@@ -12,6 +12,10 @@ It never runs your workflow. It only reads the workflow you have open.
 
 The numbers sit on the n8n canvas. A small bar shows the time and cost. Click it to see a list for each node.
 
+![The widget bar on a blank n8n canvas](../assets/WidgetOnBlankCanvas.png)
+
+![The widget bar on an existing n8n workflow](../assets/WidgetOnExistingWorkflow.png)
+
 > **Early version.** It is not in the Chrome Web Store yet.
 
 ## Install
@@ -28,9 +32,13 @@ You need Chrome on a computer. Other browsers based on Chrome may work. They are
 3. In Chrome, type `chrome://extensions` in the address bar and press Enter.
 4. Turn on **Developer mode** at the top right.
 5. Click **Load unpacked**. Choose the unzipped folder.
-The widget now appears among your Chrome extensions. 
-1. Log in to n8n Cloud and open a workflow.
-2. Look at the bottom left of the canvas. The bar appears there.
+   The widget now appears among your Chrome extensions.
+
+   ![The widget in the Chrome extensions menu](../assets/WidgetExtension.png)
+6. Log in to n8n Cloud and open a workflow.
+7. Look at the bottom left of the canvas. The bar appears there.
+
+   ![The widget bar at the bottom left of the canvas](../assets/BarExampleIncomplete.png)
 
 ## Update 
 Repeat the download and unzip steps into the same folder, then click the refresh icon on the extension card.
@@ -44,7 +52,14 @@ Only n8n Cloud pages (`*.app.n8n.cloud`) and Chrome's storage for your settings.
 
 ## What you will see
 
-- **The bar.** Bottom left of the canvas. It shows `⏱ ≥ 1.1s | ≥ $0.02`.
+- **The bar.** Bottom left of the canvas. It shows something like this:
+
+  ![The bar with a complete estimate](../assets/BarExampleComplete.png)
+
+  or
+
+  ![The bar with an incomplete estimate](../assets/BarExampleIncomplete.png)
+
 - **The panel.** Click the bar. A card called "Run estimate" opens.
   - The **Time** and **Cost** tabs switch the view.
   - **Minimum** is the fastest or cheapest a run can be.
@@ -60,7 +75,7 @@ Only n8n Cloud pages (`*.app.n8n.cloud`) and Chrome's storage for your settings.
 | `$0.0016` | Cost in US dollars. |
 | `*` and orange text | The price was converted from another currency, such as euros. Hover to see the rate. |
 | Plan-based | The price depends on your plan. It is never shown as $0. |
-| Incomplete | Some node has no known price. The real total is higher. |
+| Incomplete<br><img src="../assets/incomplete.png" alt="An incomplete estimate"> | Some node has no known price. The real total is higher. |
 
 ## Change a number
 
