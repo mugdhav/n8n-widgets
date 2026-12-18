@@ -33,10 +33,14 @@ You need Chrome on a computer. Other browsers based on Chrome may work. They are
 1. Log in to n8n Cloud and open a workflow.
 2. Look at the bottom left of the canvas. The bar appears there.
 
-**Update:** repeat the download and unzip steps into the same folder, then click the refresh icon on the extension card.
-**Remove:** on `chrome://extensions`, click **Remove**.
+## Update 
+Repeat the download and unzip steps into the same folder, then click the refresh icon on the extension card.
 
-**What it may access:** only n8n Cloud pages (`*.app.n8n.cloud`) and Chrome's storage for your settings. Self-hosted n8n is planned. The extension will then ask your permission for your address.
+## Uninstall / Remove
+On `chrome://extensions`, click **Remove**.
+
+## What it may access
+Only n8n Cloud pages (`*.app.n8n.cloud`) and Chrome's storage for your settings. Self-hosted n8n is planned. The extension will then ask your permission for your address.
 
 ## What you will see
 
