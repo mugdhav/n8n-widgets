@@ -12,9 +12,9 @@ It never runs your workflow. It only reads the workflow you have open.
 
 The numbers sit on the n8n canvas. A small bar shows the time and cost. Click it to see a list for each node.
 
-![The widget bar on a blank n8n canvas](../assets/WidgetOnBlankCanvas.png)
+<img src="../assets/WidgetOnBlankCanvas.png" alt="The widget bar on a blank n8n canvas" width="621">
 
-![The widget bar on an existing n8n workflow](../assets/WidgetOnExistingWorkflow.png)
+<img src="../assets/WidgetOnExistingWorkflow.png" alt="The widget bar on an existing n8n workflow" width="997">
 
 > **Early version.** It is not in the Chrome Web Store yet.
 
@@ -34,7 +34,7 @@ You need Chrome on a computer. Other browsers based on Chrome may work. They are
 5. Click **Load unpacked**. Choose the unzipped folder.
    The widget now appears among your Chrome extensions.
 
-   ![The widget in the Chrome extensions menu](../assets/WidgetExtension.png)
+   <img src="../assets/WidgetExtension.png" alt="The widget in the Chrome extensions menu" width="316">
 6. Log in to n8n Cloud and open a workflow.
 7. Look at the bottom left of the canvas. The bar appears there.
 
