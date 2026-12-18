@@ -28,8 +28,7 @@ You need Chrome on a computer. Other browsers based on Chrome may work. They are
 3. In Chrome, type `chrome://extensions` in the address bar and press Enter.
 4. Turn on **Developer mode** at the top right.
 5. Click **Load unpacked**. Choose the unzipped folder.
-
-**Then**
+The widget now appears among your Chrome extensions. 
 1. Log in to n8n Cloud and open a workflow.
 2. Look at the bottom left of the canvas. The bar appears there.
 
